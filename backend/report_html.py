@@ -257,6 +257,9 @@ tailwind.config = {
  .scan-h .lights i{@apply h-[9px] w-[9px];}
  .scan-n{@apply ml-auto flex gap-2;} .scan-n b{@apply font-bold;} .scan-n .noise{@apply font-normal text-faint;}
  .scan.quiet .lights{@apply opacity-30;} .scan.quiet{@apply border-dashed;}
+ /* what the five row kinds mean, once, above the feed */
+ .legend{@apply mb-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-faint;}
+ .legend i{@apply mr-1 font-bold not-italic;} .legend s{@apply decoration-1;}
  .rows{@apply flex flex-col;}
  /* the four counters as one divided strip */
  .strip{@apply grid overflow-hidden rounded-md border border-line;grid-template-columns:repeat(4,minmax(0,1fr));}
@@ -532,6 +535,10 @@ function panel(name){const t=DATA.targets[name],s=t.stats||{},disp=t.display||na
  // recent changes with filters
  h+='<div class="sec"><div class="sec-h">'+ic('trend')+'<div class="sec-t">'+tx('recent')+'</div>'
    +'<div class="filters" data-host="'+name+'"><button class="on" onclick="filt(this,\''+name+'\',\'all\')">'+tx('all')+'</button><button onclick="filt(this,\''+name+'\',\'new\')">'+tx('new')+'</button><button onclick="filt(this,\''+name+'\',\'rem\')">'+tx('removed')+'</button></div></div>';
+ h+='<div class="legend">'
+  +'<span><i class="up">+</i>'+tx('new')+'</span><span><i>+</i>'+tx('nReturned')+'</span>'
+  +'<span><i class="down">-</i>'+tx('removed')+'</span><span><i>-</i><s>'+tx('nBack')+'</s></span>'
+  +'<span><i>~</i>'+tx('nGone')+'</span></div>';
  h+='<div id="tl_'+name+'">';
  const gone=vanished(t);
  if(t.following){h+='<div class="ml">'+tx('inFollowing')+'</div>'+timeline(t.following,'following',gone);}

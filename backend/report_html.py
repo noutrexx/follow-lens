@@ -255,7 +255,8 @@ tailwind.config = {
  .scan{@apply mb-3 overflow-hidden rounded-md border border-line bg-surface;}
  .scan-h{@apply flex items-center gap-2.5 border-b border-line px-3.5 py-2.5 text-[12px] text-faint;}
  .scan-h .lights i{@apply h-[9px] w-[9px];}
- .scan-n{@apply ml-auto;} .scan-n b{@apply font-bold;}
+ .scan-n{@apply ml-auto flex gap-2;} .scan-n b{@apply font-bold;} .scan-n .noise{@apply font-normal text-faint;}
+ .scan.quiet .lights{@apply opacity-30;} .scan.quiet{@apply border-dashed;}
  .rows{@apply flex flex-col;}
  /* the four counters as one divided strip */
  .strip{@apply grid overflow-hidden rounded-md border border-line;grid-template-columns:repeat(4,minmax(0,1fr));}
@@ -474,18 +475,20 @@ function timeline(d,kind,gone){const undo=undone(d),back=returned(d),items=d.his
  if(!items.length)return '<div class="card"><span class="empty">'+tx('noChanges')+'</span></div>';
  const L=kind==='followers'?{a:tx('nNewFollower'),r:tx('nUnfollowed')}:{a:tx('nNowFollowing'),r:tx('nStopped')};
  const pane=h=>{
+  const rows=[];let a=0,r=0,n=0;
+  h.added.forEach(u=>{if(back.has(h.at+'|'+u)){n++;rows.push(row(u,'ret',tx('nReturned')));}else{a++;rows.push(row(u,'add',L.a));}});
+  h.removed.forEach(u=>{const key=h.at+'|'+u;
+   if(gone&&gone.has(key)){n++;rows.push(row(u,'gone',tx('nGone')));}
+   else if(undo.has(key)){n++;rows.push(row(u,'back',tx('nBack')));}
+   else{r++;rows.push(row(u,'rem',L.r));}});
+  // the tally counts what really happened; rows that are only list churn go under "~"
+  // and a pane with nothing else steps back so real activity stands out
   const has=((h.added.length?'new ':'')+(h.removed.length?'rem':'')).trim();
-  let s='<div class="scan" data-has="'+has+'"><div class="scan-h">'
+  return '<div class="scan'+(a||r?'':' quiet')+'" data-has="'+has+'"><div class="scan-h">'
    +'<span class="lights"><i></i><i></i><i></i></span>'
    +'<span class="scan-t">'+tx('scan')+' &middot; '+(h.at||'').replace('T',' ')+'</span><span class="scan-n">'
-   +(h.added.length?'<b class="up">+'+h.added.length+'</b>':'')
-   +(h.removed.length?' <b class="down">-'+h.removed.length+'</b>':'')+'</span></div><div class="rows">';
-  h.added.forEach(u=>{s+=back.has(h.at+'|'+u)?row(u,'ret',tx('nReturned')):row(u,'add',L.a);});
-  h.removed.forEach(u=>{const key=h.at+'|'+u;
-   if(gone&&gone.has(key))s+=row(u,'gone',tx('nGone'));
-   else if(undo.has(key))s+=row(u,'back',tx('nBack'));
-   else s+=row(u,'rem',L.r);});
-  return s+'</div></div>';};
+   +(a?'<b class="up">+'+a+'</b>':'')+(r?'<b class="down">-'+r+'</b>':'')+(n?'<b class="noise">~'+n+'</b>':'')
+   +'</span></div><div class="rows">'+rows.join('')+'</div></div>';};
  // The latest scans stay open; older ones fold away instead of disappearing.
  const SHOWN=12,rest=items.slice(SHOWN);
  return items.slice(0,SHOWN).map(pane).join('')

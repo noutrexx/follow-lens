@@ -596,7 +596,7 @@ function countUp(panel){panel.querySelectorAll('.num[data-v]').forEach(el=>{cons
  (function step(t){const p=Math.min(1,(t-t0)/750),e=1-Math.pow(1-p,3);el.textContent=nf(Math.round(tgt*e));if(p<1)requestAnimationFrame(step);})(performance.now());});}
 function animDonut(panel){panel.querySelectorAll('.d-fg').forEach(c=>{requestAnimationFrame(()=>{c.style.strokeDashoffset=c.dataset.off;});});}
 function filt(btn,name,mode){btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
- document.querySelectorAll('#tl_'+name+' [data-has]').forEach(c=>{const h=c.dataset.has||'';c.classList.toggle('hidden',mode!=='all'&&!h.includes(mode));});}
+ document.getElementById('tl_'+name).querySelectorAll('[data-has]').forEach(c=>{const h=c.dataset.has||'';c.classList.toggle('hidden',mode!=='all'&&!h.includes(mode));});}
 function gsearch(q){q=q.trim().toLowerCase();const p=document.querySelector('.panel.on');if(!p)return;
  // open every fold while searching, and put each back the way it was afterwards
  if(q)p.querySelectorAll('details').forEach(d=>{if(!('was' in d.dataset))d.dataset.was=d.open?'1':'';d.open=true;});

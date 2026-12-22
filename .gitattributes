@@ -4,3 +4,8 @@ frontend/*.html linguist-detectable=false
 *.svg           linguist-detectable=false
 *.bat           linguist-detectable=false
 assets/*        linguist-vendored
+
+# Normalise line endings in the repo; .bat stays CRLF so cmd.exe reads it.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary

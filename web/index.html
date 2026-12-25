@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" class="scroll-smooth">
+<head>
+{{head}}
+<script>
+// First visit to "/" goes to the visitor's own language; the picker overrides it for good.
+(function () {
+  var here = '{{lang}}', langs = '{{codes}}'.split(' '), k = 'fl-lang', saved = null;
+  try { saved = localStorage.getItem(k); } catch (e) {}
+  var want = saved || (navigator.language || 'en').slice(0, 2).toLowerCase();
+  if (here === 'en' && want !== 'en' && langs.indexOf(want) > 0) { location.replace('/' + want + '/' + location.hash); return; }
+  try { localStorage.setItem(k, here); } catch (e) {}
+})();
+</script>
+</head>
+<body class="bg-ink-950 font-sans text-white/90 antialiased selection:bg-brand/40">
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,.022)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.022)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,#000_30%,transparent_75%)]"></div>
+
+<header class="sticky top-0 z-50 border-b border-white/10 bg-ink-950/80 backdrop-blur-xl">
+  <div class="mx-auto flex h-14 max-w-shell items-center gap-4 px-5 sm:gap-6">
+    <a href="{{base}}" class="flex items-center gap-2.5 font-black tracking-tight">{{mark}}<span class="hidden min-[400px]:inline">FollowLens</span></a>
+    <nav class="ml-auto hidden gap-6 text-[13px] font-semibold text-white/60 md:flex">
+      <a href="#features" class="transition-colors hover:text-white">{{nav_features}}</a>
+      <a href="#how" class="transition-colors hover:text-white">{{nav_how}}</a>
+      <a href="#faq" class="transition-colors hover:text-white">{{nav_faq}}</a>
+    </nav>
+    <select id="lg" aria-label="Language" class="ml-auto h-9 cursor-pointer rounded-lg border border-white/15 bg-ink-900 px-2 text-xs text-white/80 transition hover:border-white/30 md:ml-0">{{options}}</select>
+    <a href="/app/" class="whitespace-nowrap rounded-lg bg-white px-3.5 py-2 text-[13px] font-bold text-ink-950 transition hover:bg-white/85">{{cta_try}}</a>
+  </div>
+</header>
+
+<main class="mx-auto max-w-shell px-5">
+  <section class="py-14 sm:py-20">
+    <p class="flex items-center gap-2 text-[13px] font-semibold text-white/60">
+      <span class="h-1.5 w-1.5 rounded-full bg-add shadow-[0_0_0_4px] shadow-add/15"></span>{{kicker}}
+    </p>
+    <h1 class="mt-5 max-w-3xl text-balance text-[2.35rem] font-black leading-[1.08] tracking-tight text-white sm:text-6xl">{{meta_t}}</h1>
+    <p class="mt-5 max-w-xl text-pretty text-[17px] leading-relaxed text-white/65">{{lead}}</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="/app/" class="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:brightness-110">{{cta_try}}</a>
+      <a href="/demo/" class="rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold transition hover:bg-white/10">{{cta_demo}}</a>
+    </div>
+
+    <a href="/demo/" aria-label="{{cta_demo}}" class="mt-12 block overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-2xl shadow-black/50 transition hover:border-white/25">
+      <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/50">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
+        <span class="ml-auto"><b class="text-add">+2</b> <b class="text-del">&minus;2</b></span>
+      </div>
+      <div class="divide-y divide-white/5 font-mono text-[13px]">
+        <div class="flex items-center gap-3 bg-add/[.06] px-4 py-2.5"><b class="w-3 text-add">+</b><span>paper.finch</span><span class="ml-auto text-[11px] text-white/50">{{demo_new}}</span></div>
+        <div class="flex items-center gap-3 bg-add/[.06] px-4 py-2.5"><b class="w-3 text-add">+</b><span>studio_lumen_demo</span><span class="ml-auto text-[11px] text-white/50">{{demo_new}}</span></div>
+        <div class="flex items-center gap-3 bg-del/[.06] px-4 py-2.5"><b class="w-3 text-del">&minus;</b><span>slow.harbor</span><span class="ml-auto text-[11px] text-white/50">{{demo_unf}}</span></div>
+        <div class="flex items-center gap-3 bg-del/[.06] px-4 py-2.5"><b class="w-3 text-del">&minus;</b><span>mint_paper_demo</span><span class="ml-auto text-[11px] text-white/50">{{demo_unf}}</span></div>
+      </div>
+      <dl class="grid grid-cols-3 divide-x divide-white/5 border-t border-white/10 bg-black/20 text-center">
+        <div class="px-2 py-3.5"><dt class="text-[11px] text-white/50">{{st_followers}}</dt><dd class="mt-1 text-xl font-black">842</dd></div>
+        <div class="px-2 py-3.5"><dt class="text-[11px] text-white/50">{{st_mutual}}</dt><dd class="mt-1 text-xl font-black">78%</dd></div>
+        <div class="px-2 py-3.5"><dt class="text-[11px] text-white/50">{{st_oneway}}</dt><dd class="mt-1 text-xl font-black">134</dd></div>
+      </dl>
+    </a>
+  </section>
+
+  <section id="features" class="scroll-mt-14 border-t border-white/10 py-16">
+    <h2 class="max-w-xl text-balance text-2xl font-extrabold leading-snug tracking-tight sm:text-[28px]">{{feat_sub}}</h2>
+    <dl class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+      <div><dt class="font-bold">{{f2_t}}</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-white/60">{{f2_d}}</dd></div>
+      <div><dt class="font-bold">{{f1_t}}</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-white/60">{{f1_d}}</dd></div>
+      <div><dt class="font-bold">{{f3_t}}</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-white/60">{{f3_d}}</dd></div>
+      <div><dt class="font-bold">{{f4_t}}</dt><dd class="mt-1.5 text-[15px] leading-relaxed text-white/60">{{f4_d}}</dd></div>
+    </dl>
+  </section>
+
+  <section id="how" class="scroll-mt-14 border-t border-white/10 py-16">
+    <h2 class="max-w-xl text-balance text-2xl font-extrabold leading-snug tracking-tight sm:text-[28px]">{{how_sub}}</h2>
+    <ol class="mt-8 divide-y divide-white/10 border-y border-white/10">
+      <li class="flex gap-5 py-6"><span class="font-mono text-lg font-bold text-brand-light">1</span><div><h3 class="font-bold">{{s1_t}}</h3><p class="mt-1 max-w-2xl text-[15px] leading-relaxed text-white/60">{{s1_d}}</p></div></li>
+      <li class="flex gap-5 py-6"><span class="font-mono text-lg font-bold text-brand-light">2</span><div><h3 class="font-bold">{{s2_t}}</h3><p class="mt-1 max-w-2xl text-[15px] leading-relaxed text-white/60">{{s2_d}}</p></div></li>
+      <li class="flex gap-5 py-6"><span class="font-mono text-lg font-bold text-brand-light">3</span><div><h3 class="font-bold">{{s3_t}}</h3><p class="mt-1 max-w-2xl text-[15px] leading-relaxed text-white/60">{{s3_d}}</p></div></li>
+    </ol>
+    <div class="mt-8 rounded-2xl border border-add/25 bg-add/[.05] p-6">
+      <h3 class="font-bold">{{priv_h}}</h3>
+      <p class="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-white/65">{{priv_d}} <a href="{{privacy_url}}" class="underline decoration-white/30 underline-offset-4 hover:decoration-white">{{privacy}}</a></p>
+    </div>
+  </section>
+
+  <section id="faq" class="scroll-mt-14 border-t border-white/10 py-16">
+    <h2 class="text-2xl font-extrabold tracking-tight sm:text-[28px]">{{nav_faq}}</h2>
+    <div class="mt-6 divide-y divide-white/10 border-y border-white/10">{{faq}}</div>
+  </section>
+
+  <section class="border-t border-white/10 py-16 text-center">
+    <h2 class="text-balance text-2xl font-black tracking-tight sm:text-3xl">{{cta_h}}</h2>
+    <p class="mx-auto mt-2.5 max-w-md text-[15px] text-white/60">{{cta_d}}</p>
+    <a href="/app/" class="mt-6 inline-block rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:brightness-110">{{cta_try}}</a>
+  </section>
+</main>
+{{footer}}
+<script>
+document.getElementById('lg').addEventListener('change', function () {
+  try { localStorage.setItem('fl-lang', this.value); } catch (e) {}
+  location.href = this.value === 'en' ? '/' : '/' + this.value + '/';
+});
+</script>
+</body>
+</html>

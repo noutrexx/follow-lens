@@ -8,6 +8,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import i18n
+import storage
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -734,6 +735,7 @@ def generate() -> Path:
     html = render(collect_data())
     tmp = OUT.with_name(OUT.name + ".tmp")
     tmp.write_text(html, encoding="utf-8")
+    storage.lock_down(tmp)
     os.replace(tmp, OUT)
     return OUT
 

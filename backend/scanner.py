@@ -58,6 +58,7 @@ def save_config(cfg: dict) -> None:
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    storage.lock_down(tmp)
     os.replace(tmp, path)
 
 

@@ -1,12 +1,29 @@
 """Snapshot storage and diffing."""
 from __future__ import annotations
 
+import getpass
 import json
 import os
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
+
+def lock_down(path: Path) -> None:
+    """Let only this user open ``path``: the login cookie or somebody's follower lists.
+
+    A folder outside the Windows profile is readable by every account on the
+    machine by default. A rename keeps a file's own permissions, so calling this
+    on the temporary file also covers the one it replaces.
+    """
+    if os.name != "nt":
+        os.chmod(path, 0o700 if path.is_dir() else 0o600)
+        return
+    rights = "(OI)(CI)F" if path.is_dir() else "F"
+    subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"{getpass.getuser()}:{rights}",
+                    f"*S-1-5-18:{rights}"], capture_output=True, check=False)      # S-1-5-18 is SYSTEM
 
 
 def _dir(target: str) -> Path:

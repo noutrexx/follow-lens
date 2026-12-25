@@ -280,21 +280,19 @@ def table() -> dict:
 # own <code> element, so word order is free to change around it.
 
 LANDING_KEYS = [
-    "nav_features", "nav_how", "nav_pricing", "nav_faq", "nav_dashboard",
+    "nav_features", "nav_how", "nav_faq", "nav_dashboard",
     "kicker", "title_a", "title_b", "lead", "cta_open", "cta_how",
     "demo_scan", "demo_new", "demo_unf", "demo_back",
     "st_followers", "st_mutual", "st_oneway",
     "feat_sub", "f1_t", "f1_d", "f2_t", "f2_d", "f3_t", "f3_d", "f4_t", "f4_d",
     "how_sub", "s1_t", "s1_d", "s2_t", "s2_d", "s3_t", "s3_d",
-    "price_sub", "p1_name", "p1_price", "p1_desc", "p1_i1", "p1_i2", "p1_i3", "p1_i4",
-    "p2_desc", "p2_i1", "p2_i2", "p2_i3", "p2_i4", "p2_per",
     "q1", "a1", "q2", "a2", "q3", "a3", "q4", "a4",
     "cta_h", "cta_d", "foot_l", "foot_r", "img_alt",
 ]
 
 LANDING = {
     "en": [
-        "Features", "How", "Pricing", "FAQ", "Dashboard",
+        "Features", "How", "FAQ", "Dashboard",
         "Runs on your machine", "Your follower list,", "as a diff.",
         "Every scan is a snapshot. FollowLens compares them and tells you exactly who arrived, who left, "
         "and who never followed back — without a password form or a hosted account.",
@@ -310,11 +308,6 @@ LANDING = {
         "Paste a session", "Copy the browser session value into {code}. No password is ever typed.",
         "Run a scan", "Followers and following are collected for each tracked account, with delays and a cooldown.",
         "Read the diff", "The dashboard compares the new snapshot with the last one and shows what moved.",
-        "Free where it runs. Paid where it saves time.",
-        "Local", "Free", "Personal monitoring on one machine.",
-        "Manual scans", "Local snapshots", "Follower diffs", "JSON export",
-        "Scheduled tracking and shareable reports.",
-        "Scheduled scans", "CSV and PDF reports", "Desktop notifications", "Multi-account history", "/mo",
         "Does it ask for my Instagram password?",
         "No. It uses a browser session value you copy yourself. That value is sensitive, so it stays on your machine.",
         "Can Instagram limit the account?",
@@ -327,7 +320,7 @@ LANDING = {
         "FollowLens dashboard",
     ],
     "tr": [
-        "Özellikler", "Nasıl", "Fiyat", "SSS", "Panel",
+        "Özellikler", "Nasıl", "SSS", "Panel",
         "Senin makinende çalışır", "Takipçi listen,", "bir diff olarak.",
         "Her tarama bir anlık görüntüdür. FollowLens bunları karşılaştırır ve tam olarak kimin geldiğini, "
         "kimin gittiğini ve kimin hiç geri takip etmediğini söyler — şifre formu ya da barındırılan bir hesap olmadan.",
@@ -343,11 +336,6 @@ LANDING = {
         "Bir oturum yapıştır", "Tarayıcının oturum değerini {code} dosyasına kopyala. Hiçbir zaman şifre yazılmaz.",
         "Bir tarama çalıştır", "Her hesap için takipçiler ve takip edilenler, gecikmeler ve bekleme süresiyle toplanır.",
         "Diff'i oku", "Panel yeni anlık görüntüyü bir öncekiyle karşılaştırır ve neyin değiştiğini gösterir.",
-        "Çalıştığı yerde ücretsiz. Zaman kazandırdığı yerde ücretli.",
-        "Yerel", "Ücretsiz", "Tek makinede kişisel takip.",
-        "Elle tarama", "Yerel anlık görüntüler", "Takipçi farkları", "JSON dışa aktarma",
-        "Zamanlanmış takip ve paylaşılabilir raporlar.",
-        "Zamanlanmış taramalar", "CSV ve PDF raporlar", "Masaüstü bildirimleri", "Çoklu hesap geçmişi", "/ay",
         "Instagram şifremi istiyor mu?",
         "Hayır. Kendin kopyaladığın bir tarayıcı oturum değerini kullanır. Bu değer hassastır, bu yüzden senin makinende kalır.",
         "Instagram hesabı kısıtlayabilir mi?",
@@ -360,7 +348,7 @@ LANDING = {
         "FollowLens paneli",
     ],
     "zh": [
-        "功能", "原理", "价格", "常见问题", "面板",
+        "功能", "原理", "常见问题", "面板",
         "在你的电脑上运行", "你的粉丝列表，", "就是一份 diff。",
         "每次扫描都是一份快照。FollowLens 会比较它们，准确告诉你谁来了、谁走了、谁从未回关 — 无需密码表单，也无需托管账号。",
         "打开面板", "工作原理",
@@ -375,11 +363,6 @@ LANDING = {
         "粘贴会话", "把浏览器的会话值复制到 {code} 中。全程无需输入密码。",
         "运行扫描", "为每个被追踪的账号收集粉丝和关注，带有延迟和冷却时间。",
         "阅读 diff", "面板将新快照与上一次对比，显示发生了哪些变化。",
-        "在本地运行免费。帮你省时间的部分收费。",
-        "本地版", "免费", "在一台电脑上进行个人监控。",
-        "手动扫描", "本地快照", "粉丝差异", "JSON 导出",
-        "定时追踪和可分享的报告。",
-        "定时扫描", "CSV 和 PDF 报告", "桌面通知", "多账号历史", "/月",
         "需要我的 Instagram 密码吗？",
         "不需要。它使用你自己复制的浏览器会话值。这个值很敏感，所以只保存在你的电脑上。",
         "Instagram 会限制账号吗？",
@@ -391,7 +374,7 @@ LANDING = {
         "FollowLens 面板",
     ],
     "es": [
-        "Funciones", "Cómo", "Precios", "FAQ", "Panel",
+        "Funciones", "Cómo", "FAQ", "Panel",
         "Se ejecuta en tu equipo", "Tu lista de seguidores,", "como un diff.",
         "Cada escaneo es una instantánea. FollowLens las compara y te dice exactamente quién llegó, quién se fue "
         "y quién nunca te siguió de vuelta, sin formulario de contraseña ni cuenta alojada.",
@@ -407,11 +390,6 @@ LANDING = {
         "Pega una sesión", "Copia el valor de sesión del navegador en {code}. Nunca se escribe una contraseña.",
         "Haz un escaneo", "Se recogen seguidores y seguidos de cada cuenta, con pausas y un tiempo de espera.",
         "Lee el diff", "El panel compara la nueva instantánea con la anterior y muestra qué cambió.",
-        "Gratis donde se ejecuta. De pago donde ahorra tiempo.",
-        "Local", "Gratis", "Seguimiento personal en un equipo.",
-        "Escaneos manuales", "Instantáneas locales", "Diferencias de seguidores", "Exportación JSON",
-        "Seguimiento programado e informes para compartir.",
-        "Escaneos programados", "Informes CSV y PDF", "Notificaciones de escritorio", "Historial multicuenta", "/mes",
         "¿Pide mi contraseña de Instagram?",
         "No. Usa un valor de sesión del navegador que copias tú. Ese valor es sensible, así que se queda en tu equipo.",
         "¿Puede Instagram limitar la cuenta?",
@@ -424,7 +402,7 @@ LANDING = {
         "Panel de FollowLens",
     ],
     "de": [
-        "Funktionen", "Ablauf", "Preise", "FAQ", "Dashboard",
+        "Funktionen", "Ablauf", "FAQ", "Dashboard",
         "Läuft auf deinem Rechner", "Deine Follower-Liste,", "als Diff.",
         "Jeder Scan ist ein Snapshot. FollowLens vergleicht sie und zeigt dir genau, wer dazukam, wer ging "
         "und wer nie zurückgefolgt ist – ohne Passwortformular und ohne gehostetes Konto.",
@@ -440,11 +418,6 @@ LANDING = {
         "Sitzung einfügen", "Kopiere den Sitzungswert aus dem Browser in {code}. Ein Passwort wird nie eingegeben.",
         "Scan starten", "Follower und Gefolgte werden für jedes Konto gesammelt, mit Pausen und einer Abklingzeit.",
         "Diff lesen", "Das Dashboard vergleicht den neuen Snapshot mit dem letzten und zeigt, was sich bewegt hat.",
-        "Kostenlos, wo es läuft. Kostenpflichtig, wo es Zeit spart.",
-        "Lokal", "Kostenlos", "Persönliches Monitoring auf einem Rechner.",
-        "Manuelle Scans", "Lokale Snapshots", "Follower-Diffs", "JSON-Export",
-        "Geplantes Tracking und teilbare Berichte.",
-        "Geplante Scans", "CSV- und PDF-Berichte", "Desktop-Benachrichtigungen", "Verlauf für mehrere Konten", "/Monat",
         "Fragt es nach meinem Instagram-Passwort?",
         "Nein. Es nutzt einen Sitzungswert aus dem Browser, den du selbst kopierst. Dieser Wert ist sensibel "
         "und bleibt deshalb auf deinem Rechner.",
@@ -458,7 +431,7 @@ LANDING = {
         "FollowLens-Dashboard",
     ],
     "fr": [
-        "Fonctions", "Fonctionnement", "Tarifs", "FAQ", "Tableau de bord",
+        "Fonctions", "Fonctionnement", "FAQ", "Tableau de bord",
         "Tourne sur votre machine", "Votre liste d’abonnés,", "sous forme de diff.",
         "Chaque analyse est un instantané. FollowLens les compare et vous dit exactement qui est arrivé, qui est parti "
         "et qui ne vous a jamais suivi en retour — sans formulaire de mot de passe ni compte hébergé.",
@@ -474,11 +447,6 @@ LANDING = {
         "Coller une session", "Copiez la valeur de session du navigateur dans {code}. Aucun mot de passe n’est jamais saisi.",
         "Lancer une analyse", "Abonnés et abonnements sont collectés pour chaque compte, avec des pauses et un délai.",
         "Lire le diff", "Le tableau de bord compare le nouvel instantané au précédent et montre ce qui a bougé.",
-        "Gratuit là où il tourne. Payant là où il fait gagner du temps.",
-        "Local", "Gratuit", "Suivi personnel sur une machine.",
-        "Analyses manuelles", "Instantanés locaux", "Diffs d’abonnés", "Export JSON",
-        "Suivi programmé et rapports partageables.",
-        "Analyses programmées", "Rapports CSV et PDF", "Notifications de bureau", "Historique multicompte", "/mois",
         "Demande-t-il mon mot de passe Instagram ?",
         "Non. Il utilise une valeur de session du navigateur que vous copiez vous-même. Cette valeur est sensible, "
         "elle reste donc sur votre machine.",
@@ -492,7 +460,7 @@ LANDING = {
         "Tableau de bord FollowLens",
     ],
     "ru": [
-        "Возможности", "Как", "Цены", "FAQ", "Панель",
+        "Возможности", "Как", "FAQ", "Панель",
         "Работает на вашем компьютере", "Ваш список подписчиков —", "в виде diff.",
         "Каждый скан — это снимок. FollowLens сравнивает их и точно показывает, кто пришёл, кто ушёл "
         "и кто так и не подписался в ответ — без формы с паролем и без облачного аккаунта.",
@@ -508,11 +476,6 @@ LANDING = {
         "Вставьте сессию", "Скопируйте значение сессии из браузера в {code}. Пароль никогда не вводится.",
         "Запустите скан", "Подписчики и подписки собираются для каждого аккаунта с паузами и периодом ожидания.",
         "Читайте diff", "Панель сравнивает новый снимок с предыдущим и показывает, что изменилось.",
-        "Бесплатно там, где работает. Платно там, где экономит время.",
-        "Локальный", "Бесплатно", "Личный мониторинг на одном компьютере.",
-        "Ручные сканы", "Локальные снимки", "Разница подписчиков", "Экспорт JSON",
-        "Сканирование по расписанию и отчёты, которыми можно поделиться.",
-        "Сканы по расписанию", "Отчёты CSV и PDF", "Уведомления на рабочем столе", "История нескольких аккаунтов", "/мес",
         "Нужен ли мой пароль от Instagram?",
         "Нет. Используется значение сессии из браузера, которое вы копируете сами. Оно конфиденциально, "
         "поэтому остаётся на вашем компьютере.",
@@ -526,7 +489,7 @@ LANDING = {
         "Панель FollowLens",
     ],
     "ja": [
-        "機能", "仕組み", "料金", "よくある質問", "ダッシュボード",
+        "機能", "仕組み", "よくある質問", "ダッシュボード",
         "あなたのマシンで動作", "あなたのフォロワーリストを、", "diff として。",
         "スキャンのたびにスナップショットを保存します。FollowLens はそれらを比較し、誰が来て、誰が去り、"
         "誰がフォローバックしなかったかを正確に示します — パスワード入力もホスト型アカウントも不要です。",
@@ -542,11 +505,6 @@ LANDING = {
         "セッションを貼り付け", "ブラウザのセッション値を {code} にコピーします。パスワードは一切入力しません。",
         "スキャンを実行", "追跡中の各アカウントのフォロワーとフォローを、間隔とクールダウンを置いて取得します。",
         "diff を読む", "ダッシュボードが新しいスナップショットを前回と比較し、何が動いたかを表示します。",
-        "動かすだけなら無料。時間を節約する機能は有料。",
-        "ローカル", "無料", "1 台のマシンでの個人利用。",
-        "手動スキャン", "ローカルスナップショット", "フォロワーの差分", "JSON 書き出し",
-        "定期的な追跡と共有できるレポート。",
-        "定期スキャン", "CSV と PDF のレポート", "デスクトップ通知", "複数アカウントの履歴", "/月",
         "Instagram のパスワードは必要ですか？",
         "いいえ。あなた自身がコピーしたブラウザのセッション値を使います。この値は機密情報なので、あなたのマシンから出ません。",
         "Instagram にアカウントを制限されますか？",

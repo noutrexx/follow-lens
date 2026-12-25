@@ -81,7 +81,6 @@ tailwind.config = {
     <nav class="ml-auto hidden gap-6 font-mono text-[11px] font-semibold uppercase tracking-[.14em] text-white/45 sm:flex" id="nav">
       <a href="#features" class="transition-colors hover:text-white"><span data-i18n="nav_features">Features</span></a>
       <a href="#how"      class="transition-colors hover:text-white"><span data-i18n="nav_how">How</span></a>
-      <a href="#pricing"  class="transition-colors hover:text-white"><span data-i18n="nav_pricing">Pricing</span></a>
       <a href="#faq"      class="transition-colors hover:text-white"><span data-i18n="nav_faq">FAQ</span></a>
     </nav>
     <select id="lg" aria-label="Language" class="hidden h-8 cursor-pointer rounded-lg border border-white/15 bg-white/5 px-2 font-mono text-xs text-white/70 outline-none transition hover:border-white/30 focus:border-white/30"></select>
@@ -181,36 +180,6 @@ tailwind.config = {
     <figure class="reveal mt-8 overflow-hidden rounded-2xl border border-white/12 shadow-2xl shadow-black/40">
       <img src="/assets/dashboard-preview.png" alt="FollowLens dashboard" data-i18n-alt="img_alt" class="block w-full" loading="lazy">
     </figure>
-  </section>
-
-  <!-- pricing -->
-  <section id="pricing" class="border-b border-white/10 py-16">
-    <h2 class="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-brand-light"><span data-i18n="nav_pricing">Pricing</span></h2>
-    <p class="mt-3 max-w-lg text-2xl font-extrabold leading-snug tracking-tight sm:text-[28px]"><span data-i18n="price_sub">Free where it runs. Paid where it saves time.</span></p>
-    <div class="mt-8 grid gap-4 sm:grid-cols-2">
-      <article class="reveal rounded-2xl border border-white/10 bg-ink-900 p-6">
-        <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-white/40"><span data-i18n="p1_name">Local</span></div>
-        <div class="mt-2 text-3xl font-black"><span data-i18n="p1_price">Free</span></div>
-        <p class="mt-1.5 text-sm text-white/55"><span data-i18n="p1_desc">Personal monitoring on one machine.</span></p>
-        <ul class="mt-5 space-y-2 text-sm text-white/70">
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p1_i1">Manual scans</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p1_i2">Local snapshots</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p1_i3">Follower diffs</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p1_i4">JSON export</span></li>
-        </ul>
-      </article>
-      <article class="reveal relative rounded-2xl border border-brand/40 bg-ink-900 p-6 shadow-xl shadow-brand/10">
-        <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-brand-light">Pro</div>
-        <div class="mt-2 text-3xl font-black">$9<span class="text-base font-bold text-white/40"><span data-i18n="p2_per">/mo</span></span></div>
-        <p class="mt-1.5 text-sm text-white/55"><span data-i18n="p2_desc">Scheduled tracking and shareable reports.</span></p>
-        <ul class="mt-5 space-y-2 text-sm text-white/70">
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p2_i1">Scheduled scans</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p2_i2">CSV and PDF reports</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p2_i3">Desktop notifications</span></li>
-          <li class="flex gap-2.5"><span class="text-add">&check;</span><span data-i18n="p2_i4">Multi-account history</span></li>
-        </ul>
-      </article>
-    </div>
   </section>
 
   <!-- faq -->

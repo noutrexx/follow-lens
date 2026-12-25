@@ -59,9 +59,11 @@ If Instagram objects, FollowLens stops at once, does not retry, and **sends noth
 
 Instagram publishes no numbers, so these are cautious guesses. Accounts read before the warning are kept.
 
+Until a scan is allowed, **Refresh** is locked and counts down. Clicking it says why. After a failed scan it locks for one minute.
+
 Two rules keep the cooldown honest:
 
-- A scan that read **nothing** (expired session, no connection) does not start the cooldown, so you can retry as soon as you have fixed the cause.
+- A scan that read **nothing** (expired session, no connection) does not start the cooldown, so you can retry a minute later, or at once after connecting a new session.
 - The **first read of a newly added account** is let through the cooldown, once. Every later scan waits.
 
 ## The risk, plainly

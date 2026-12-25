@@ -59,9 +59,11 @@ Instagram itiraz ederse FollowLens hemen durur, yeniden denemez ve **süre dolan
 
 Instagram sayı yayımlamadığı için bunlar temkinli tahminlerdir. Uyarıdan önce okunan hesaplar korunur.
 
+Taramaya izin çıkana kadar **Yenile** düğmesi kilitlidir ve geri sayar; tıklayınca nedenini söyler. Başarısız bir taramadan sonra bir dakika kilitlenir.
+
 Bekleme süresiyle ilgili iki kural:
 
-- **Hiçbir şey okuyamayan** tarama (süresi dolmuş oturum, bağlantı yok) bekleme süresini başlatmaz; sebebi düzeltir düzeltmez yeniden deneyebilirsin.
+- **Hiçbir şey okuyamayan** tarama (süresi dolmuş oturum, bağlantı yok) bekleme süresini başlatmaz; bir dakika sonra, yeni oturum bağladıysan hemen yeniden deneyebilirsin.
 - **Yeni eklenen bir hesabın ilk okuması** bir kereliğine beklemeye takılmaz. Sonraki her tarama bekler.
 
 ## Risk, açıkça

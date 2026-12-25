@@ -12,3 +12,4 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "BLE", "SIM", "RUF"]
 # Translations: dotless i, full-width CJK punctuation and typographic dashes are
 # exactly the characters these strings are supposed to contain.
 "backend/i18n.py" = ["RUF001"]
+"web/strings.py" = ["RUF001"]

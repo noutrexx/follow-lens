@@ -45,6 +45,7 @@ APP_CSS = """
  .drop{@apply mt-8 flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line2 bg-surface px-6 py-14 text-center font-mono text-body transition;}
  .drop b{@apply text-lg;} .drop span{@apply text-muted;} .drop:hover,.over .drop{@apply border-accent;background:var(--hover);}
  .safe{@apply my-5 max-w-3xl font-sans text-[14px] text-muted;} .safe b{@apply text-body;} .safe a{@apply font-bold text-accent underline underline-offset-4;}
+ .pick{@apply flex cursor-pointer items-center gap-2.5;} .pick input{@apply h-4 w-4 flex-none;accent-color:var(--accent);}
  .steps{@apply mt-8 list-decimal space-y-5 pl-6 font-sans text-[14.5px];} .steps span{@apply mt-1 block max-w-3xl text-muted;}
 """
 
@@ -179,17 +180,20 @@ def dashboard(mode: str, url: str, css: str, js: list[str]) -> str:
             + head(title, t["meta_d"], f"/{mode}/", url, css, index=mode == "app") + "\n" + page)
 
 
-HTACCESS = """# Apache settings for shared hosting. The HTTPS redirect needs an active SSL certificate.
+HTACCESS = f"""# Apache settings for shared hosting. The HTTPS redirect needs an active SSL certificate.
 Options -Indexes
 ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-RewriteCond %{REQUEST_URI} !^/\\.well-known/
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{{HTTPS}} !=on
+RewriteCond %{{HTTP:X-Forwarded-Proto}} !=https
+RewriteCond %{{REQUEST_URI}} !^/\\.well-known/
+RewriteRule ^ https://%{{HTTP_HOST}}%{{REQUEST_URI}} [R=301,L]
 </IfModule>
 <IfModule mod_headers.c>
+Header always set Content-Security-Policy "{CSP}; frame-ancestors 'none'"
+Header always set Strict-Transport-Security "max-age=2592000"
+Header always set Cross-Origin-Opener-Policy "same-origin"
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "DENY"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"

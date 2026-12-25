@@ -182,6 +182,7 @@ tailwind.config = {
  html,body{@apply m-0;}
  body{@apply bg-page font-mono text-[13.5px] leading-relaxed text-body antialiased;}
  ::selection{background:var(--green-bg);}
+ h1,h2,h3,.sec-t{text-wrap:balance;} p{text-wrap:pretty;}
  /* no scrollbar anywhere: scrolling still works, the bar is just not drawn */
  html{scrollbar-width:none;-ms-overflow-style:none;}
  *::-webkit-scrollbar{width:0;height:0;display:none;}

@@ -256,6 +256,7 @@ tailwind.config = {
  .scan-h{@apply flex items-center gap-2.5 border-b border-line px-3.5 py-2.5 text-[12px] text-faint;}
  .scan-h .lights i{@apply h-[9px] w-[9px];}
  .scan-n{@apply ml-auto flex gap-2;} .scan-n b{@apply font-bold;} .scan-n .noise{@apply font-normal text-faint;}
+ .scan-n,.scan-t{font-variant-numeric:tabular-nums;}
  .scan.quiet .lights{@apply opacity-30;} .scan.quiet{@apply border-dashed;}
  /* what the five row kinds mean, once, above the feed */
  .legend{@apply mb-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-faint;}

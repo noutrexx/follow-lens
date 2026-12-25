@@ -24,18 +24,18 @@ For each tracked account, one scan does this:
 | Read **following** | 1 request per 200 accounts, per pass |
 | Read **followers** | 1 request per 100 accounts, per pass |
 
-Each list is read in **2 to 4 passes**. Instagram's lists are unreliable: a single pass regularly leaves accounts out. FollowLens repeats the read and merges the results, and stops as soon as a pass adds nobody new, so a stable list costs two passes and an unstable one up to `followers_max_passes`.
+Each list is read in **2 to 4 passes**. Instagram's lists are unreliable: a single pass regularly leaves accounts out. FollowLens repeats the read and merges the results, and stops as soon as a pass adds nobody new, so a first read costs at least two passes and an unstable list up to `followers_max_passes`. On later scans one pass is enough if everyone from the previous scan is still there.
 
 What that adds up to, per account, per scan:
 
-| Account size (following / followers) | Requests | Time |
-| --- | --- | --- |
-| about 180 / 180 | 6 – 12 | under a minute |
-| 500 / 500 | 16 – 32 | 1 – 3 minutes |
-| 1,000 / 2,000 | 50 – 100 | 3 – 9 minutes |
-| 800 / 5,000 | not supported, see [Limits](#limits) | |
+| Account size (following / followers) | First scan, or people left | Nobody left | Time |
+| --- | --- | --- | --- |
+| about 180 / 180 | 6 – 12 | 3 | under a minute |
+| 500 / 500 | 16 – 32 | 8 | up to 3 minutes |
+| 1,000 / 2,000 | 50 – 100 | 25 | 2 – 9 minutes |
+| 800 / 5,000 | not supported, see [Limits](#limits) | | |
 
-Multiply by the number of accounts you track. Three small accounts are roughly 20 – 35 requests per scan.
+Multiply by the number of accounts you track. Three small accounts are roughly 20 – 35 requests the first time and about 10 on a quiet day.
 
 ## How the requests are paced
 
@@ -43,10 +43,21 @@ Multiply by the number of accounts you track. Three small accounts are roughly 2
 | --- | --- | --- |
 | `delay_seconds` | 3.0 | Pause after every request |
 | `delay_jitter_seconds` | 2.5 | Extra random pause on top, so requests are 3.0 – 5.5 s apart rather than on a fixed beat |
-| `min_scan_interval_seconds` | 600 | Minimum time between two scans |
+| `min_scan_interval_seconds` | 21600 | Minimum time between two scans (6 hours) |
+| `max_requests_per_day` | 200 | No new account is read after this many requests in 24 hours |
 | `followers_max_passes` | 4 | Upper bound on passes per list |
 
-If Instagram answers `429 Too Many Requests`, FollowLens waits about 15 seconds, then about 30, and then gives up on the whole scan rather than pushing on.
+An account that is already being read is finished, so a day can end somewhat above `max_requests_per_day`. The accounts left out go first next time.
+
+If Instagram objects, FollowLens stops at once, does not retry, and **sends nothing until the pause is over**, even after a restart or with `?force=1`:
+
+| Instagram's answer | Pause |
+| --- | --- |
+| 429 or *"Please wait a few minutes"* | 2 hours |
+| The same again within 24 hours | 24 hours |
+| Session flagged, or identity check | 48 hours |
+
+Instagram publishes no numbers, so these are cautious guesses. Accounts read before the warning are kept.
 
 Two rules keep the cooldown honest:
 
@@ -78,7 +89,7 @@ What raises the risk:
 | You see | Do this |
 | --- | --- |
 | One account refused, others fine | Wait a few hours. Do **not** fetch a new cookie; the session is fine. |
-| 429 or *"Please wait a few minutes"* | Stop for at least 30 minutes. If it happens again the same day, stop until tomorrow. |
+| 429 or *"Please wait a few minutes"* | Nothing: scanning is paused for you. If it keeps happening, track fewer accounts. |
 | Every account fails with 401 | The session expired. Paste a fresh value in the window that opens. |
 | A warning inside Instagram | Stop scanning for 24 – 48 hours. Come back at half the frequency. |
 | Asked to confirm your identity | Complete it in the app, then wait a few days before scanning again. |

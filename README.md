@@ -186,7 +186,7 @@ Click **Refresh**, or trigger a scan directly:
 curl -X POST http://localhost:5005/scan
 ```
 
-To skip the cooldown:
+To skip the cooldown (a pause Instagram asked for and the daily limit still apply):
 
 ```bash
 curl -X POST "http://localhost:5005/scan?force=1"
@@ -213,8 +213,9 @@ If the account is private and the session does not follow it, FollowLens says so
 | `targets` | Accounts to track. `"self"` is your account; add any usernames your session can already see, here or from the search box. |
 | `known_ids` | Optional `username` → `id` map that skips the rate-limited profile lookup. |
 | `delay_seconds`, `delay_jitter_seconds` | Randomised delay between requests. |
-| `min_scan_interval_seconds` | Cooldown between full scans. Default 600. |
-| `followers_max_passes` | Maximum union passes per friendship list. Both lists stop early once a pass adds nothing new, so a settled list costs one extra pass. Raise it if scans keep reporting the same accounts as leaving and returning. |
+| `min_scan_interval_seconds` | Cooldown between scans. Default 21600 (6 hours). |
+| `max_requests_per_day` | No new account is read once this many requests went out in the last 24 hours. Default 200. |
+| `followers_max_passes` | Maximum union passes per friendship list. Both lists stop early once a pass adds nothing new, or once everyone from the previous scan was seen again, so an unchanged list costs a single pass. Raise it if scans keep reporting the same accounts as leaving and returning. |
 
 ## Troubleshooting
 
@@ -224,8 +225,8 @@ Every failure is reported per account, in the toast after **Refresh** or in the 
 | --- | --- | --- |
 | *No account could be read, so the sessionid has most likely expired* | Instagram refused every account in the run. | Paste a fresh value in the **Connect your Instagram** window. No restart is needed; the next scan reads it. |
 | *The session itself works … Instagram is refusing this account for now* | Another account was read in the same run, so the cookie is fine. Instagram is limiting this one account. | Do not fetch a new cookie. Wait a few hours, then retry. |
-| *429 … too many scans today* | Instagram is rate-limiting the session as a whole. | Stop for about half an hour. Retrying sooner makes it worse. |
-| *… page … was refused: Please wait a few minutes* | Instagram rate-limited the session quietly, with a normal-looking response instead of a 429. The scan stopped before saving anything. | Treat it like a 429: wait, then retry. |
+| *Paused until …* | Instagram rate-limited or flagged the session. FollowLens stopped at the first warning and sends nothing until then: 2 hours, 24 if it happens again within a day, 48 if Instagram flagged the session. | Wait. If the Instagram app shows a warning, deal with it there first. |
+| *Daily limit of … requests reached* | `max_requests_per_day` is used up. | Wait, or track fewer accounts. |
 | *… page … was not JSON* | Instagram served a login page instead of data, which means it no longer accepts the session. | Paste a fresh value in the **Connect your Instagram** window. |
 | *Cooldown active: try again in …* | Less than `min_scan_interval_seconds` has passed since the last scan that read something. | Wait it out. `?force=1` skips it, but spends requests you may need later. |
 | *config.json not found* / *not valid JSON at line …* | The config is missing or has a syntax error. | Copy `config.example.json`, or fix the reported line and column. |
@@ -236,7 +237,7 @@ Every failure is reported per account, in the toast after **Refresh** or in the 
 | *Cannot reach the server* | The page is open but `run.py` is not running. | Start it again. |
 | *Scans can only be started from this dashboard* | A request came from another site, or a tool sent a foreign `Origin`. | Use the Refresh button or plain `curl -X POST`. |
 
-A failed run never starts the cooldown, so after fixing the cause you can scan again straight away.
+A failed run never starts the cooldown, so after fixing the cause you can scan again straight away. The exception is a warning from Instagram, which pauses scanning.
 
 If the same accounts keep leaving and coming back between scans, that is the list endpoints being unstable rather than real activity; see [Reading the feed](#reading-the-feed). Raising `followers_max_passes` reduces it at the cost of a few more requests.
 

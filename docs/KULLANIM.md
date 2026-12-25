@@ -24,18 +24,18 @@ FollowLens'in API anahtarı ya da özel bir erişimi yoktur. Birinin takipçi li
 | **Takip edilenleri** okuma | Her geçişte, 200 hesap başına 1 istek |
 | **Takipçileri** okuma | Her geçişte, 100 hesap başına 1 istek |
 
-Her liste **2 ila 4 geçişte** okunur. Instagram'ın listeleri güvenilir değildir: tek geçiş düzenli olarak bazı hesapları atlar. FollowLens okumayı tekrarlayıp sonuçları birleştirir ve bir geçiş yeni kimseyi eklemediği anda durur. Yani oturmuş bir liste iki geçişe, kararsız bir liste en fazla `followers_max_passes` geçişe mal olur.
+Her liste **2 ila 4 geçişte** okunur. Instagram'ın listeleri güvenilir değildir: tek geçiş düzenli olarak bazı hesapları atlar. FollowLens okumayı tekrarlayıp sonuçları birleştirir ve bir geçiş yeni kimseyi eklemediği anda durur. Yani ilk okuma en az iki geçişe, kararsız bir liste en fazla `followers_max_passes` geçişe mal olur. Sonraki taramalarda, önceki taramadaki herkes hâlâ listedeyse tek geçiş yeter.
 
 Hesap başına, tarama başına toplam:
 
-| Hesap büyüklüğü (takip / takipçi) | İstek | Süre |
-| --- | --- | --- |
-| yaklaşık 180 / 180 | 6 – 12 | bir dakikadan az |
-| 500 / 500 | 16 – 32 | 1 – 3 dakika |
-| 1.000 / 2.000 | 50 – 100 | 3 – 9 dakika |
-| 800 / 5.000 | desteklenmiyor, bkz. [Sınırlar](#sınırlar) | |
+| Hesap büyüklüğü (takip / takipçi) | İlk tarama ya da çıkan varsa | Kimse çıkmadıysa | Süre |
+| --- | --- | --- | --- |
+| yaklaşık 180 / 180 | 6 – 12 | 3 | bir dakikadan az |
+| 500 / 500 | 16 – 32 | 8 | en fazla 3 dakika |
+| 1.000 / 2.000 | 50 – 100 | 25 | 2 – 9 dakika |
+| 800 / 5.000 | desteklenmiyor, bkz. [Sınırlar](#sınırlar) | | |
 
-Bunu izlediğin hesap sayısıyla çarp. Üç küçük hesap, tarama başına kabaca 20 – 35 istek eder.
+Bunu izlediğin hesap sayısıyla çarp. Üç küçük hesap, ilk seferde kabaca 20 – 35, sakin bir günde yaklaşık 10 istek eder.
 
 ## İstekler nasıl aralanır
 
@@ -43,10 +43,21 @@ Bunu izlediğin hesap sayısıyla çarp. Üç küçük hesap, tarama başına ka
 | --- | --- | --- |
 | `delay_seconds` | 3.0 | Her istekten sonra bekleme |
 | `delay_jitter_seconds` | 2.5 | Üstüne eklenen rastgele bekleme; istekler sabit bir ritimle değil, 3,0 – 5,5 sn arayla gider |
-| `min_scan_interval_seconds` | 600 | İki tarama arasındaki en kısa süre |
+| `min_scan_interval_seconds` | 21600 | İki tarama arasındaki en kısa süre (6 saat) |
+| `max_requests_per_day` | 200 | 24 saatte bu kadar istek gittiyse yeni hesap okunmaz |
 | `followers_max_passes` | 4 | Liste başına en fazla geçiş sayısı |
 
-Instagram `429 Too Many Requests` dönerse FollowLens önce yaklaşık 15, sonra yaklaşık 30 saniye bekler; yine olmazsa zorlamak yerine taramanın tamamından vazgeçer.
+Okunmaya başlanmış hesap bitirilir; bu yüzden gün, `max_requests_per_day` değerinin biraz üstünde kapanabilir. Dışarıda kalan hesaplar bir sonraki sefer öne geçer.
+
+Instagram itiraz ederse FollowLens hemen durur, yeniden denemez ve **süre dolana kadar hiçbir istek göndermez**; program yeniden başlatılsa ya da `?force=1` kullanılsa bile:
+
+| Instagram'ın yanıtı | Duraklama |
+| --- | --- |
+| 429 ya da *"Please wait a few minutes"* | 2 saat |
+| 24 saat içinde aynısı tekrar olursa | 24 saat |
+| Oturum işaretlendi ya da kimlik doğrulama istendi | 48 saat |
+
+Instagram sayı yayımlamadığı için bunlar temkinli tahminlerdir. Uyarıdan önce okunan hesaplar korunur.
 
 Bekleme süresiyle ilgili iki kural:
 
@@ -78,7 +89,7 @@ Riski artıranlar:
 | Gördüğün | Yapman gereken |
 | --- | --- |
 | Bir hesap reddedildi, diğerleri sorunsuz | Birkaç saat bekle. Yeni çerez **alma**; oturum sağlam. |
-| 429 ya da *"Please wait a few minutes"* | En az 30 dakika dur. Aynı gün tekrar olursa yarına kadar dur. |
+| 429 ya da *"Please wait a few minutes"* | Bir şey yapma: tarama kendiliğinden duraklar. Sık oluyorsa daha az hesap izle. |
 | Tüm hesaplar 401 ile başarısız | Oturumun süresi dolmuş. Açılan pencereye yeni değeri yapıştır. |
 | Instagram içinde bir uyarı | 24 – 48 saat tarama yapma. Döndüğünde sıklığı yarıya indir. |
 | Kimlik doğrulama isteği | Uygulamada tamamla, sonra taramaya dönmeden önce birkaç gün bekle. |

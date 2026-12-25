@@ -40,7 +40,7 @@ CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 
 APP_CSS = """
  .demo-bar{@apply mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-2.5 text-[13px] text-muted;}
  .demo-bar a{@apply font-bold text-accent underline underline-offset-4;}
- body[data-mode] .live{display:none;} body[data-mode=demo] :is(.tact,#rf){display:none;}
+ body[data-mode] .live{display:none;} body[data-mode] #sk{display:none;} body[data-mode=demo] :is(.tact,#rf){display:none;}
  body.blank :is(.gsearch,.accts){display:none;} body.blank .right{@apply ml-auto;}
  .drop{@apply mt-8 flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-line2 bg-surface px-6 py-14 text-center font-mono text-body transition;}
  .drop b{@apply text-lg;} .drop span{@apply text-muted;} .drop:hover,.over .drop{@apply border-accent;background:var(--hover);}

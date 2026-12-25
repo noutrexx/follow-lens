@@ -158,26 +158,29 @@ python -m venv .venv
 
 On macOS or Linux, activate the environment first with `source .venv/bin/activate`, then `pip install -r requirements.txt`.
 
-```bash
-cp config.example.json config.json
-```
-
-### Get your session cookie
-
-1. Open **instagram.com** in a browser where you are already signed in.
-2. Open DevTools (`F12`) → **Application** → **Cookies** → `https://www.instagram.com`.
-3. Copy the **value** of the `sessionid` cookie.
-4. Paste it into the `sessionid` field of `config.json`.
-
-The session cookie grants access to your account. Treat it like a password: keep it in `config.json`, which is git-ignored, and never commit or share it.
-
 ### Run
 
 ```bash
 .venv\Scripts\python.exe run.py
 ```
 
-Open **http://localhost:5005** and click **Refresh**, or trigger a scan directly:
+Open **http://localhost:5005/dashboard**. `config.json` is created for you on the first start.
+
+### Connect your Instagram
+
+The dashboard opens a **Connect your Instagram** window with the steps for your browser. In short:
+
+1. Open **instagram.com** where you are signed in, and press `F12`.
+2. Go to **Application** (Firefox and Safari: **Storage**) → **Cookies** → `https://www.instagram.com`.
+3. Copy the value in the `sessionid` row, paste it into the window and press **Connect**.
+
+Pasting `sessionid=...` or the whole Cookie header works too. FollowLens checks the value with Instagram once, saves it and starts the first scan. When the session expires, the window opens again; the key button in the header opens it at any time.
+
+The session grants access to your account. Treat it like a password: it stays in `config.json`, which is git-ignored, and must never be shared.
+
+### Scan
+
+Click **Refresh**, or trigger a scan directly:
 
 ```bash
 curl -X POST http://localhost:5005/scan
@@ -219,11 +222,11 @@ Every failure is reported per account, in the toast after **Refresh** or in the 
 
 | Message contains | What it means | What to do |
 | --- | --- | --- |
-| *No account could be read, so the sessionid has most likely expired* | Instagram refused every account in the run. | Copy a fresh `sessionid` into `config.json`. No restart is needed; the next scan reads it. |
+| *No account could be read, so the sessionid has most likely expired* | Instagram refused every account in the run. | Paste a fresh value in the **Connect your Instagram** window. No restart is needed; the next scan reads it. |
 | *The session itself works … Instagram is refusing this account for now* | Another account was read in the same run, so the cookie is fine. Instagram is limiting this one account. | Do not fetch a new cookie. Wait a few hours, then retry. |
 | *429 … too many scans today* | Instagram is rate-limiting the session as a whole. | Stop for about half an hour. Retrying sooner makes it worse. |
 | *… page … was refused: Please wait a few minutes* | Instagram rate-limited the session quietly, with a normal-looking response instead of a 429. The scan stopped before saving anything. | Treat it like a 429: wait, then retry. |
-| *… page … was not JSON* | Instagram served a login page instead of data, which means it no longer accepts the session. | Copy a fresh `sessionid` into `config.json`. |
+| *… page … was not JSON* | Instagram served a login page instead of data, which means it no longer accepts the session. | Paste a fresh value in the **Connect your Instagram** window. |
 | *Cooldown active: try again in …* | Less than `min_scan_interval_seconds` has passed since the last scan that read something. | Wait it out. `?force=1` skips it, but spends requests you may need later. |
 | *config.json not found* / *not valid JSON at line …* | The config is missing or has a syntax error. | Copy `config.example.json`, or fix the reported line and column. |
 | *No Instagram account is called @…* | A name in `targets` is misspelled or the account no longer exists. | Stop tracking it from its tab, or correct it in `config.json`. |

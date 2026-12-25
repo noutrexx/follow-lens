@@ -79,7 +79,7 @@ Riski artıranlar:
 | --- | --- |
 | Bir hesap reddedildi, diğerleri sorunsuz | Birkaç saat bekle. Yeni çerez **alma**; oturum sağlam. |
 | 429 ya da *"Please wait a few minutes"* | En az 30 dakika dur. Aynı gün tekrar olursa yarına kadar dur. |
-| Tüm hesaplar 401 ile başarısız | Oturumun süresi dolmuş. `config.json` içine yeni `sessionid` yapıştır. |
+| Tüm hesaplar 401 ile başarısız | Oturumun süresi dolmuş. Açılan pencereye yeni değeri yapıştır. |
 | Instagram içinde bir uyarı | 24 – 48 saat tarama yapma. Döndüğünde sıklığı yarıya indir. |
 | Kimlik doğrulama isteği | Uygulamada tamamla, sonra taramaya dönmeden önce birkaç gün bekle. |
 

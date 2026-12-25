@@ -79,7 +79,7 @@ What raises the risk:
 | --- | --- |
 | One account refused, others fine | Wait a few hours. Do **not** fetch a new cookie; the session is fine. |
 | 429 or *"Please wait a few minutes"* | Stop for at least 30 minutes. If it happens again the same day, stop until tomorrow. |
-| Every account fails with 401 | The session expired. Copy a fresh `sessionid` into `config.json`. |
+| Every account fails with 401 | The session expired. Paste a fresh value in the window that opens. |
 | A warning inside Instagram | Stop scanning for 24 – 48 hours. Come back at half the frequency. |
 | Asked to confirm your identity | Complete it in the app, then wait a few days before scanning again. |
 

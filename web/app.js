@@ -29,9 +29,20 @@ if (MODE === 'demo') {
   paintChrome();
 } else {
   const KEY = 'fl-exports';
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* start empty */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { return false; } };
+  // On a shared computer the lists go to sessionStorage, which the browser
+  // empties when the tab closes. "shared" is that choice.
+  let saved = {}, shared = false;
+  try {
+    shared = !!sessionStorage.getItem(KEY);
+    saved = cleanSaved(JSON.parse((shared ? sessionStorage : localStorage).getItem(KEY)));
+  } catch (e) { /* start empty */ }
+  const store = () => {
+    try {
+      const box = shared ? sessionStorage : localStorage;
+      if (Object.keys(saved).length) box.setItem(KEY, JSON.stringify(saved)); else box.removeItem(KEY);
+      return true;
+    } catch (e) { return false; }
+  };
 
   const input = document.createElement('input');
   input.type = 'file'; input.multiple = true; input.accept = '.zip,.json,.html'; input.hidden = true;
@@ -48,8 +59,10 @@ if (MODE === 'demo') {
     if (!empty) return;
     const step = i => '<li><b>' + tx('s' + i + '_t') + '</b><span>' + tx('s' + i + '_d') + '</span></li>';
     document.getElementById('main').innerHTML = '<button class="drop" onclick="scan()"><b>' + tx('drop') + '</b><span>' + tx('drop2')
-      + '</span></button><p class="safe"><b>' + tx('priv_h') + '.</b> ' + tx('priv_d') + '</p><ol class="steps">' + [1, 2, 3].map(step).join('')
+      + '</span></button><label class="safe pick"><input type="checkbox" id="shared"' + (shared ? ' checked' : '') + '>' + tx('sharedPc')
+      + '</label><p class="safe"><b>' + tx('priv_h') + '.</b> ' + tx('priv_d') + '</p><ol class="steps">' + [1, 2, 3].map(step).join('')
       + '</ol><p class="safe"><a href="/demo/">' + tx('cta_demo') + '</a></p>';
+    document.getElementById('shared').onchange = e => { shared = e.target.checked; };
   };
 
   const open = async files => {

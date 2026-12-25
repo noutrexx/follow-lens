@@ -88,6 +88,17 @@ function addSnapshot(list, snap) {
   return [...(list || []).filter(s => s.at !== snap.at), snap].sort((a, b) => a.at < b.at ? -1 : 1);
 }
 
+// What comes back from browser storage is checked again before it reaches markup.
+function cleanSaved(all) {
+  const names = l => (Array.isArray(l) ? l : []).filter(n => NAME.test(n)), out = {};
+  for (const [who, snaps] of Object.entries(all || {})) {
+    const good = (Array.isArray(snaps) ? snaps : []).filter(s => s && /^[\dT:-]{7,19}$/.test(s.at))
+      .map(s => ({ at: s.at, following: names(s.following), followers: names(s.followers) }));
+    if (NAME.test(who) && good.length) out[who] = good;
+  }
+  return out;
+}
+
 const minus = (a, b) => { const s = new Set(b); return a.filter(x => !s.has(x)).sort(); };
 
 // Snapshots (oldest first) -> the entry report_html.py builds on the server side
@@ -113,4 +124,4 @@ function toTarget(account, snaps) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { parseList, readExport, addSnapshot, toTarget };
+if (typeof module !== 'undefined') module.exports = { parseList, readExport, addSnapshot, cleanSaved, toTarget };

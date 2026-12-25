@@ -32,6 +32,7 @@ SITE = {
         "added": "@{n} loaded", "wipe": "Delete from this browser",
         "wipeQ": "Delete everything saved for @{n} in this browser?",
         "demoNote": "Demo with invented accounts.",
+        "sharedPc": "Shared computer: forget my lists when I close this tab",
     },
     "tr": {
         "meta_t": "Instagram'da seni geri takip etmeyenleri gör",
@@ -64,6 +65,7 @@ SITE = {
         "added": "@{n} yüklendi", "wipe": "Bu tarayıcıdan sil",
         "wipeQ": "@{n} için bu tarayıcıda saklanan her şey silinsin mi?",
         "demoNote": "Uydurma hesaplarla demo.",
+        "sharedPc": "Ortak bilgisayar: bu sekmeyi kapatınca listelerimi unut",
     },
     "zh": {
         "meta_t": "查看 Instagram 上谁没有回关你",
@@ -96,6 +98,7 @@ SITE = {
         "added": "已加载 @{n}", "wipe": "从此浏览器删除",
         "wipeQ": "删除此浏览器中保存的 @{n} 的所有数据？",
         "demoNote": "使用虚构账号的演示。",
+        "sharedPc": "公用电脑：关闭此标签页时清除我的列表",
     },
     "es": {
         "meta_t": "Descubre quién no te sigue de vuelta en Instagram",
@@ -128,6 +131,7 @@ SITE = {
         "added": "@{n} cargado", "wipe": "Borrar de este navegador",
         "wipeQ": "¿Borrar todo lo guardado de @{n} en este navegador?",
         "demoNote": "Demo con cuentas inventadas.",
+        "sharedPc": "Ordenador compartido: olvidar mis listas al cerrar esta pestaña",
     },
     "de": {
         "meta_t": "Sieh, wer dir auf Instagram nicht zurückfolgt",
@@ -160,6 +164,7 @@ SITE = {
         "added": "@{n} geladen", "wipe": "Aus diesem Browser löschen",
         "wipeQ": "Alles löschen, was für @{n} in diesem Browser gespeichert ist?",
         "demoNote": "Demo mit erfundenen Konten.",
+        "sharedPc": "Gemeinsam genutzter Computer: Listen beim Schließen dieses Tabs vergessen",
     },
     "fr": {
         "meta_t": "Voyez qui ne vous suit pas en retour sur Instagram",
@@ -192,6 +197,7 @@ SITE = {
         "added": "@{n} chargé", "wipe": "Supprimer de ce navigateur",
         "wipeQ": "Supprimer tout ce qui est enregistré pour @{n} dans ce navigateur ?",
         "demoNote": "Démo avec des comptes inventés.",
+        "sharedPc": "Ordinateur partagé : oublier mes listes à la fermeture de cet onglet",
     },
     "ru": {
         "meta_t": "Узнайте, кто не подписан на вас в ответ в Instagram",
@@ -224,6 +230,7 @@ SITE = {
         "added": "@{n} загружен", "wipe": "Удалить из этого браузера",
         "wipeQ": "Удалить всё, что сохранено для @{n} в этом браузере?",
         "demoNote": "Демо с вымышленными аккаунтами.",
+        "sharedPc": "Общий компьютер: забыть мои списки при закрытии вкладки",
     },
     "ja": {
         "meta_t": "Instagramでフォローバックしていない人を確認",
@@ -256,6 +263,7 @@ SITE = {
         "added": "@{n} を読み込みました", "wipe": "このブラウザから削除",
         "wipeQ": "このブラウザに保存された @{n} のデータをすべて削除しますか？",
         "demoNote": "架空のアカウントによるデモです。",
+        "sharedPc": "共用パソコン：このタブを閉じたらリストを消去する",
     },
 }
 
@@ -265,7 +273,7 @@ PRIVACY = {
         ("The short version", "FollowLens has no accounts, no analytics, no advertising and no cookies. The file you open is never sent to us."),
         ("Your Instagram export", "The file is read by your own browser. The page that reads it is blocked from making network connections, so it cannot send the contents anywhere."),
         ("What is stored, and where", "Your account name and your follower and following lists are kept in this browser's local storage, so that a later export can be compared with them. Your language and theme choice are stored the same way. We cannot see any of it."),
-        ("Deleting it", "Use “Delete from this browser” on the results page, or clear this site's data in your browser settings. On a shared computer, do this before you leave."),
+        ("Deleting it", "Use “Delete from this browser” on the results page, or clear this site's data in your browser settings. On a shared computer, tick “Shared computer” before opening your file and the lists are gone when you close the tab."),
         ("The web server", "Like any website, the hosting provider may record technical logs of visits, such as IP address, time and page requested. They never include your file."),
         ("Links", "Usernames in your results link to instagram.com. If you follow one, Instagram's own privacy policy applies."),
         ("Contact", "The source code is public. Questions and reports: github.com/noutrexx/follow-lens/issues"),
@@ -274,7 +282,7 @@ PRIVACY = {
         ("Kısa hali", "FollowLens'te hesap, analitik, reklam ve çerez yoktur. Açtığın dosya bize hiçbir zaman gönderilmez."),
         ("Instagram dosyan", "Dosyayı kendi tarayıcın okur. Dosyayı okuyan sayfanın ağ bağlantısı kurması engellidir, bu yüzden içeriği hiçbir yere gönderemez."),
         ("Ne, nerede saklanır", "Hesap adın ile takipçi ve takip listelerin, sonraki bir dosyayla karşılaştırılabilmesi için bu tarayıcının yerel depolamasında tutulur. Dil ve tema tercihin de aynı şekilde saklanır. Bunların hiçbirini göremeyiz."),
-        ("Silme", "Sonuç sayfasındaki “Bu tarayıcıdan sil” düğmesini kullan ya da tarayıcı ayarlarından bu sitenin verilerini temizle. Ortak kullanılan bir bilgisayardaysan ayrılmadan önce bunu yap."),
+        ("Silme", "Sonuç sayfasındaki “Bu tarayıcıdan sil” düğmesini kullan ya da tarayıcı ayarlarından bu sitenin verilerini temizle. Ortak bir bilgisayardaysan dosyanı açmadan önce “Ortak bilgisayar” kutusunu işaretle; sekmeyi kapatınca listeler silinir."),
         ("Web sunucusu", "Her web sitesinde olduğu gibi, barındırma sağlayıcısı IP adresi, saat ve istenen sayfa gibi teknik ziyaret kayıtları tutabilir. Bu kayıtlar dosyanı içermez."),
         ("Bağlantılar", "Sonuçlarındaki kullanıcı adları instagram.com'a bağlanır. Birine tıklarsan Instagram'ın kendi gizlilik politikası geçerlidir."),
         ("İletişim", "Kaynak kod herkese açıktır. Soru ve bildirimler: github.com/noutrexx/follow-lens/issues"),

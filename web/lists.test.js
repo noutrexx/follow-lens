@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { deflateRawSync } = require('node:zlib');
-const { parseList, readExport, addSnapshot, toTarget } = require('./lists.js');
+const { parseList, readExport, addSnapshot, cleanSaved, toTarget } = require('./lists.js');
 
 // a real ZIP layout, one deflated entry per file
 function zip(files) {
@@ -48,6 +48,13 @@ test('drops names that could carry markup', () => {
 test('refuses an export without both lists, and a broken ZIP', async () => {
   await assert.rejects(readExport([new File(['[]'], 'followers_1.json')]), /lists/);
   await assert.rejects(readExport([new File(['not a zip'], 'a.zip')]), /zip/);
+});
+
+test('checks what browser storage hands back', () => {
+  const ok = { at: '2026-01-01T00:00:00', following: ['a', '<b>'], followers: [] };
+  assert.deepStrictEqual(cleanSaved({ me: [ok, { at: '<i>' }], "x'y": [ok] }),
+    { me: [{ at: ok.at, following: ['a'], followers: [] }] });
+  assert.deepStrictEqual(cleanSaved(null), {});
 });
 
 test('diffs snapshots and counts mutuals', () => {

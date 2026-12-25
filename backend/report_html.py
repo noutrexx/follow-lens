@@ -346,7 +346,7 @@ tailwind.config = {
  .hidden{@apply !hidden;}
  footer{@apply border-t border-line py-6 text-center font-mono text-[11px] text-faint;}
  footer .prompt{@apply text-add;}
- footer b{@apply bg-clip-text font-bold text-transparent;background:var(--grad);}
+ footer b{@apply bg-clip-text font-bold text-transparent;background-image:var(--grad);}
  /* compare */
  .cmp-bar{@apply my-4 flex flex-wrap items-center gap-2.5;}
  .cmp-bar .ic{@apply text-accent;}
@@ -722,12 +722,16 @@ def _embed(value) -> str:
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
 
-def generate() -> Path:
-    data = collect_data()
-    html = (TPL.replace("__GEN__", data["generated_at"])
+def render(data: dict) -> str:
+    """The dashboard page for ``data``. Reads nothing, so the public site can use it too."""
+    return (TPL.replace("__GEN__", data["generated_at"])
             .replace("__I18N__", _embed(i18n.table()))
             .replace("__LANGS__", _embed(i18n.LANGS))
             .replace("__DATA__", _embed(data)))
+
+
+def generate() -> Path:
+    html = render(collect_data())
     tmp = OUT.with_name(OUT.name + ".tmp")
     tmp.write_text(html, encoding="utf-8")
     os.replace(tmp, OUT)

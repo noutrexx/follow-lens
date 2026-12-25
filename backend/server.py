@@ -12,6 +12,7 @@ from pathlib import Path
 import i18n
 import report_html
 import scanner
+import storage
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
 ROOT = Path(__file__).resolve().parents[1]      # repo root
@@ -20,6 +21,19 @@ ASSETS = ROOT / "assets"
 
 app = Flask(__name__)
 _lock = threading.Lock()
+
+
+@app.before_request
+def _local_name_only():
+    """Answer only to this machine's own name.
+
+    A hostile site can point its domain at 127.0.0.1. The browser then treats
+    this server as that site, so Origin matches Host and it could read the
+    dashboard and start scans. The Host header still carries its name.
+    """
+    if (request.host or "").rsplit(":", 1)[0] not in ("localhost", "127.0.0.1"):
+        return jsonify({"ok": False, "error": "Open FollowLens at http://localhost."}), 403
+    return None
 
 
 def _no_cache(resp):
@@ -111,6 +125,9 @@ def main() -> None:
         port = int(scanner.load_config().get("port", 5005))
     except scanner.ConfigError as e:
         raise SystemExit(f"\n  FollowLens cannot start: {e}\n") from None
+    storage.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for private in (scanner.ROOT / "config.json", storage.DATA_DIR):
+        storage.lock_down(private)
     # Rebuild on every start, not only when the file is missing: the dashboard is
     # generated code, and after an update the old copy would otherwise linger
     # until the next successful scan. It only reads local snapshots, so it is cheap.

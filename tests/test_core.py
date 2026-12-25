@@ -223,6 +223,19 @@ class ScanEndpointTests(unittest.TestCase):
         self.assertEqual(self.calls, 1)
 
 
+class HostTests(unittest.TestCase):
+    """A hostile domain pointed at 127.0.0.1 must not be able to use the server."""
+
+    def test_only_local_names_are_answered(self):
+        import server
+        client = server.app.test_client()
+        evil = {"Host": "evil.example:5005", "Origin": "http://evil.example:5005"}
+        self.assertEqual(client.get("/dashboard", headers=evil).status_code, 403)
+        self.assertEqual(client.post("/scan", headers=evil).status_code, 403)
+        for host in ("localhost:5005", "127.0.0.1:5005"):
+            self.assertEqual(client.get("/health", headers={"Host": host}).status_code, 200)
+
+
 class CooldownTests(unittest.TestCase):
     """A scan only counts towards the cooldown if it actually read an account."""
 

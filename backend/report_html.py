@@ -58,8 +58,9 @@ def collect_data() -> dict:
             cfg = json.load(f)
         self_username = cfg.get("username") or "self"
         tracked = [str(t).lower() for t in cfg.get("targets", [])]
+        session = bool(cfg.get("sessionid"))        # whether there is one, never the value
     except Exception:  # noqa: BLE001
-        self_username, tracked = "self", []
+        self_username, tracked, session = "self", [], False
     targets = {}
     if DATA_DIR.exists():
         for td in sorted(p for p in DATA_DIR.iterdir() if p.is_dir()):
@@ -91,7 +92,7 @@ def collect_data() -> dict:
         targets["self"]["label"] = "self"
     # tracked accounts first; ones that are only history go to the end
     targets = dict(sorted(targets.items(), key=lambda kv: not kv[1].get("tracked")))
-    return {"generated_at": datetime.now().strftime("%d.%m.%Y %H:%M"), "targets": targets}
+    return {"generated_at": datetime.now().strftime("%d.%m.%Y %H:%M"), "session": session, "targets": targets}
 
 
 TPL = r"""<!DOCTYPE html>
@@ -203,7 +204,7 @@ tailwind.config = {
  .mark svg{@apply h-[15px] w-[15px] animate-blink [transform-origin:center] [transform-box:fill-box];}
  .brand:hover .mark svg{animation:none;transform:scaleY(.55);transition:transform .18s;}
  .wm-t{@apply text-[13.5px] font-bold tracking-tight;}
- .wm-t .path{@apply ml-2 font-normal text-faint;}
+ .wm-t .path{@apply ml-2 font-normal text-faint;} body:not([data-mode]) .path{display:none;}
  .gsearch{@apply relative mx-auto max-w-[320px] flex-1;}
  .gsearch input{@apply w-full rounded-md border border-line bg-surface2 py-1.5 pl-9 pr-9 font-mono text-[13px] text-body outline-none transition;}
  .gsearch input:focus{@apply border-accent;box-shadow:0 0 0 3px var(--ring);}
@@ -374,6 +375,16 @@ tailwind.config = {
  :root[data-theme="light"] .tgl .moon{display:block;} :root[data-theme="light"] .tgl .sun{display:none;}
  /* keyboard users get a visible focus ring; mouse users do not */
  :focus-visible{@apply rounded outline outline-2 outline-offset-2 outline-accent;}
+ /* connecting a session */
+ #sess{@apply m-auto w-[min(94vw,600px)] rounded-2xl border border-line2 bg-page p-0 font-sans text-[14px] text-body;} #sess::backdrop{background:rgba(0,0,0,.6);}
+ #sess form{@apply p-6;} #sess h2{@apply m-0 pr-8 text-xl font-bold;} #sess p{@apply mb-0 mt-2 text-muted;}
+ #sess .x{@apply absolute right-4 top-4 cursor-pointer border-0 bg-transparent p-1.5 text-xl leading-none text-muted;}
+ #sess select,#sess input{@apply rounded-md border border-line2 bg-surface2 px-2.5 py-2 text-body;} #sess option{@apply bg-page;}
+ #sess ol{@apply mb-0 mt-3 list-decimal space-y-2 pl-5;} #sess a{@apply font-semibold text-accent underline underline-offset-4;}
+ #sess table{@apply my-3 w-full border-collapse overflow-hidden rounded-md border border-line font-mono text-[12px] text-faint;} #sess td{@apply border border-line px-2.5 py-1.5;}
+ #sess tr.hit td{@apply font-bold text-body;background:var(--green-bg);} #sess tr.hit td+td{outline:2px solid var(--green);outline-offset:-2px;}
+ #sess .go{@apply mt-1.5 flex gap-2;} #sess input{@apply min-w-0 flex-1 font-mono;-webkit-text-security:disc;}
+ #sess .err{@apply font-semibold text-del;} #sess label{@apply mt-4 block font-semibold;} #sess .btn{@apply gap-0 px-4 text-[13px];}
  /* Respect the OS "reduce motion" preference: keep the layout, drop the movement. */
  @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
@@ -393,6 +404,7 @@ tailwind.config = {
   <div class="live"><span class="dot"></span><span id="updl">Updated</span> <b id="upd">__GEN__</b></div>
   <select class="lang" id="lg" onchange="setLang(this.value)" aria-label="Language"></select>
   <button class="tgl" id="tg" onclick="toggleTheme()" title="Switch theme (T)" aria-label="Switch colour theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8z"/></svg></button>
+  <button class="tgl" id="sk" onclick="openSess()"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3"/></svg></button>
   <a class="ghub" href="https://github.com/noutrexx/follow-lens" target="_blank" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.9-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.72 0 0 .84-.27 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg></a>
   <button class="btn" id="rf" onclick="scan()"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg><span class="t">Refresh</span></button>
  </div>
@@ -584,6 +596,37 @@ function addAccount(n){const g=document.getElementById('gs');g.disabled=true;
    toast(tx('addedLater',{n:j.target})+'\n'+(r.error||bad.map(x=>x.error).join('\n')),9000);
    setTimeout(()=>location.reload(),9000);});})
  .catch(()=>{toast(tx('noServer'));done();});}
+// ---- connecting a session ----
+// DATA.session only says whether one is saved; the value never comes back here.
+let sessWhy='';
+function openSess(why){sessWhy=typeof why==='string'?why:'';let d=document.getElementById('sess');
+ if(!d){d=document.createElement('dialog');d.id='sess';document.body.appendChild(d);}
+ const ua=navigator.userAgent;d.dataset.b=/Firefox/.test(ua)?'f':/Safari/.test(ua)&&!/Chrome/.test(ua)?'s':'c';
+ paintSess();if(!d.open)d.showModal();}
+function paintSess(){const d=document.getElementById('sess'),b=d.dataset.b;
+ const opt=(v,n)=>'<option value="'+v+'"'+(v===b?' selected':'')+'>'+n+'</option>';
+ const tr=(k,v,c)=>'<tr'+(c?' class="hit"':'')+'><td>'+k+'</td><td>'+v+'</td></tr>';
+ d.innerHTML='<form><button type="button" class="x" aria-label="'+tx('sClose')+'">&times;</button><h2>'+tx('sTitle')+'</h2>'
+  +'<p class="err" role="alert">'+sessWhy+'</p><p>'+tx('sIntro')+'</p>'
+  +'<label>'+tx('sBrowser')+' <select>'+opt('c','Chrome, Edge, Opera, Brave')+opt('f','Firefox')+opt('s','Safari')+'</select></label>'
+  +'<ol><li>'+tx('sOne',{link:'<a href="https://www.instagram.com/" target="_blank" rel="noopener">instagram.com</a>'})+'</li>'
+  +(b==='s'?'<li>'+tx('sSafari')+'</li>':'')
+  +'<li>'+tx('sTwo',{key:'<b>'+(b==='s'?'&#8997;&#8984;I':'F12')+'</b>',tab:'<b>'+(b==='c'?'Application':'Storage')+'</b>'})+'</li>'
+  +'<li>'+tx('sThree',{path:'<b>Cookies &rarr; https://www.instagram.com</b>'})+'</li>'
+  +'<li>'+tx('sFour',{name:'<b>sessionid</b>'})+'</li></ol>'
+  +'<table aria-hidden="true">'+tr('csrftoken','k3Jx&hellip;')+tr('ds_user_id','12345678')+tr('sessionid','12345678%3AaBcD&hellip;%3A17',1)+'</table>'
+  +'<label for="sv">'+tx('sPaste')+'</label><div class="go"><input id="sv" autocomplete="off" spellcheck="false" required><button class="btn">'+tx('sSave')+'</button></div>'
+  +'<p>'+tx('sWarn')+'</p></form>';
+ d.querySelector('.x').onclick=()=>d.close();
+ d.querySelector('select').onchange=e=>{d.dataset.b=e.target.value;const v=document.getElementById('sv').value;paintSess();document.getElementById('sv').value=v;};
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const go=d.querySelector('.btn'),err=d.querySelector('.err');
+  go.disabled=true;go.textContent=tx('sCheck');err.textContent='';
+  const fail=m=>{err.textContent=m;go.disabled=false;go.textContent=tx('sSave');err.scrollIntoView({block:'center'});};
+  fetch('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionid:document.getElementById('sv').value})})
+  .then(r=>r.json()).then(j=>{
+   if(!j.ok){fail(({format:tx('sBad'),rejected:tx('sNo'),other:tx('sOther')})[j.code]||j.error);return;}
+   d.close();d.innerHTML='';DATA.session=true;toast(tx('sOk'),15000);scan();})
+  .catch(()=>fail(tx('noServer')));};}
 // Stop tracking asks first; it only takes the account out of future scans.
 function untrack(n){if(!confirm(tx('confirmRemove',{n})))return;
  fetch('/targets/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:n})})
@@ -629,6 +672,7 @@ function expt(name){const t=DATA.targets[name],disp=t.display||name;
  a.href=URL.createObjectURL(b);a.download='followlens_'+disp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast(tx('exported')+' @'+disp+'.json');}
 function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
  if(b.disabled)return;
+ if(DATA.session===false){openSess();return;}
  const reset=()=>{b.disabled=false;b.classList.remove('spin');t.textContent=tx('refresh');};
  b.disabled=true;b.classList.add('spin');t.textContent=tx('scanning');
  fetch('/scan',{method:'POST'}).then(r=>r.json()).then(j=>{
@@ -638,7 +682,7 @@ function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
   if(j.ok&&all.length>bad.length){
    if(bad.length)toast(why,9000);
    t.textContent=tx('updated');setTimeout(()=>location.reload(),bad.length?9000:450);
-  }else{toast(j.error||why||tx('scanNothing'),9000);reset();}})
+  }else{reset();if(j.session==='expired')openSess(tx('sNo'));else if(j.session)openSess();else toast(j.error||why||tx('scanNothing'),9000);}})
  .catch(()=>{toast(tx('noServer'));reset();});}
 function toast(x,ms){let e=document.getElementById('tt');if(!e){e=document.createElement('div');e.id='tt';
  e.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--bar-bg);backdrop-filter:blur(14px);border:1px solid var(--line2);color:var(--text);font-family:inherit;padding:11px 18px;border-radius:10px;font-size:13px;white-space:pre-line;width:max-content;max-width:min(92vw,640px);z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.28);transition:.3s';document.body.appendChild(e);}
@@ -652,6 +696,7 @@ function show(name){document.querySelectorAll('.acct').forEach(x=>x.classList.to
 // jumps to an option as you type, so an "r" there would otherwise scan.
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(document.querySelector('dialog[open]'))return;
  const el=document.activeElement,typing=!!el&&(/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)||el.isContentEditable);
  if(e.key==='/'&&el.id!=='gs'){e.preventDefault();document.getElementById('gs').focus();}
  else if(e.key==='Escape'){const g=document.getElementById('gs');g.value='';gsearch('');hint('');g.blur();}
@@ -685,7 +730,7 @@ function paintChrome(){document.documentElement.lang=LANG;
  document.getElementById('updl').textContent=tx('updated');
  document.querySelector('.live').title=tx('updated')+' '+document.getElementById('upd').textContent;
  const rf=document.getElementById('rf');if(!rf.disabled)rf.querySelector('.t').textContent=tx('refresh');
- document.getElementById('tg').title=tx('theme');document.querySelector('.ghub').title=tx('github');
+ document.getElementById('tg').title=tx('theme');const sk=document.getElementById('sk');sk.title=tx('sTitle');sk.setAttribute('aria-label',tx('sTitle'));document.querySelector('.ghub').title=tx('github');
  const lg=document.getElementById('lg');lg.title=tx('language');lg.setAttribute('aria-label',tx('language'));
  if(!lg.options.length)LANGS.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=n;lg.appendChild(o);});
  lg.value=LANG;document.getElementById('foot').textContent=tx('footer');}
@@ -713,6 +758,7 @@ function setLang(c){if(!I18N[c])return;LANG=c;try{localStorage.setItem('fl-lang'
  paintChrome();build();if(keep&&document.getElementById('pn_'+keep))show(keep);
  hint(document.getElementById('gs').value);}
 paintChrome();build();
+if(DATA.session===false)openSess();
 </script></body></html>
 """
 

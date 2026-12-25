@@ -107,6 +107,16 @@ class IGWeb:
             return resp
         return last  # type: ignore[return-value]
 
+    def whoami(self) -> str | None:
+        """Username behind the session, or None when Instagram gives no clear answer."""
+        resp = self._get(f"https://www.instagram.com/api/v1/users/{self.self_id}/info/")
+        if "/accounts/login" in (resp.url or ""):
+            raise SessionRejected("Instagram asked for a login.")
+        try:
+            return resp.json()["user"]["username"]
+        except (ValueError, KeyError, TypeError):
+            return None
+
     def resolve_uid(self, username: str) -> dict:
         """Return ``{"id": ...}`` for a username, using the cache when possible.
 

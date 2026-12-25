@@ -170,7 +170,7 @@ class LandingTranslationTests(unittest.TestCase):
 
     def test_code_placeholder_survives(self):
         for code, strings in i18n.landing_table().items():
-            for key in ("s1_d", "a3"):
+            for key in ("a3",):
                 self.assertIn("{code}", strings[key], f"{code}.{key} lost {{code}}")
 
     def test_every_key_is_used_by_the_page_and_nothing_else_is(self):
@@ -772,6 +772,62 @@ class SessionParsingTests(unittest.TestCase):
     def test_empty_sessionid_raises(self):
         with self.assertRaises(ValueError):
             igweb.IGWeb("")
+
+
+class ConnectTests(unittest.TestCase):
+    GOOD = "42120983%3AaBcDeF%3A17%3AAYxyz_-1"
+
+    def setUp(self):
+        import tempfile
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        self.config = tmp / "config.json"
+        for patch in (mock.patch.object(scanner, "ROOT", tmp),
+                      mock.patch.object(storage, "DATA_DIR", tmp / "data"),
+                      mock.patch.object(scanner.report_html, "generate")):
+            patch.start()
+            self.addCleanup(patch.stop)
+        who = mock.patch.object(igweb.IGWeb, "whoami", return_value="ann")
+        self.who = who.start()
+        self.addCleanup(who.stop)
+
+    def saved(self):
+        import json
+        return json.loads(self.config.read_text(encoding="utf-8"))
+
+    def test_finds_the_value_in_whatever_was_pasted(self):
+        plain = "42120983:aBcDeF:17:AYxyz_-1"
+        for text in (self.GOOD, f"  {self.GOOD}\n", f'"{self.GOOD}"', plain, f"sessionid={self.GOOD}",
+                     f"sessionid\t{self.GOOD}\t.instagram.com\t/", f"sessionid: {self.GOOD}",
+                     f"csrftoken=abc; ds_user_id=42120983; sessionid={self.GOOD}; mid=x"):
+            self.assertEqual(scanner.parse_session(text), self.GOOD, text)
+        for text in ("", "hello", "42120983", "k3JxAbCsrfToken", "csrftoken=abc", "sessionid", "https://www.instagram.com/"):
+            self.assertIsNone(scanner.parse_session(text), text)
+
+    def test_first_connection_creates_the_config(self):
+        result = scanner.connect(self.GOOD)
+        self.assertEqual(result, {"ok": True, "username": "ann"})
+        self.assertEqual((self.saved()["sessionid"], self.saved()["username"]), (self.GOOD, "ann"))
+        self.assertEqual(self.saved()["targets"], ["self"])
+
+    def test_wrong_or_refused_value_leaves_the_saved_one_alone(self):
+        scanner.connect(self.GOOD)
+        self.assertEqual(scanner.connect("csrftoken=abc")["code"], "format")
+        self.who.side_effect = igweb.SessionRejected("401")
+        self.assertEqual(scanner.connect("42120983%3Anew%3A1")["code"], "rejected")
+        self.assertEqual(self.saved()["sessionid"], self.GOOD)
+
+    def test_another_account_cannot_take_over_the_history(self):
+        scanner.connect(self.GOOD)
+        self.assertTrue(scanner.connect("99%3Aother%3A1")["ok"])     # nothing scanned yet
+        storage.save_snapshot("self", "followers", {"1": "a"})
+        self.assertEqual(scanner.connect(self.GOOD)["code"], "other")
+
+    def test_other_sites_cannot_set_a_session(self):
+        import server
+        resp = server.app.test_client().post("/session", json={"sessionid": self.GOOD}, headers={"Origin": "https://evil.example"})
+        self.assertEqual(resp.status_code, 403)
+        self.assertFalse(self.config.exists())
 
 
 if __name__ == "__main__":

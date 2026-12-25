@@ -115,6 +115,20 @@ def remove_target():
     return jsonify(scanner.remove_target(str(body.get("username", ""))))
 
 
+@app.route("/session", methods=["POST"])
+def connect_session():
+    """Save the Instagram session pasted into the dashboard: {"sessionid": "..."}."""
+    if not _same_origin():
+        return jsonify({"ok": False, "error": "A session can only be set from this dashboard."}), 403
+    if not _lock.acquire(blocking=False):
+        return jsonify({"ok": False, "error": "A scan is already running."}), 409
+    try:
+        body = request.get_json(silent=True) or {}
+        return jsonify(scanner.connect(str(body.get("sessionid", ""))))
+    finally:
+        _lock.release()
+
+
 @app.route("/health")
 def health():
     return jsonify({"ok": True})
@@ -122,6 +136,7 @@ def health():
 
 def main() -> None:
     try:
+        scanner.ensure_config()
         port = int(scanner.load_config().get("port", 5005))
     except scanner.ConfigError as e:
         raise SystemExit(f"\n  FollowLens cannot start: {e}\n") from None

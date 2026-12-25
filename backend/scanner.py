@@ -7,6 +7,7 @@ import re
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 import igweb
 import report_html
@@ -62,6 +63,56 @@ def save_config(cfg: dict) -> None:
     os.replace(tmp, path)
 
 
+def ensure_config() -> None:
+    """First start: create config.json from the example, so nobody has to copy it."""
+    if not (ROOT / "config.json").exists():
+        cfg = json.loads((Path(__file__).resolve().parents[1] / "config.example.json").read_text(encoding="utf-8"))
+        cfg["username"] = ""
+        save_config(cfg)
+
+
+def parse_session(raw: str) -> str | None:
+    """Find the sessionid in whatever was pasted, or None if it is not in there.
+
+    People paste the bare value, "sessionid=...", a whole table row or the whole
+    Cookie header, encoded or decoded. All of them hold "<account id>:<token>:<n>".
+    """
+    text = unquote((raw or "").strip())
+    named = re.search(r"\bsessionid\b[\"']?\s*[=:]?\s*[\"']?([^\s;,\"']+)", text)
+    value = named.group(1) if named else text.strip("\"'")
+    return quote(value, safe="") if re.fullmatch(r"\d+:[^\s:;,\"'<>]+:\d+(:[^\s:;,\"'<>]+)?", value) else None
+
+
+def connect(raw: str) -> dict:
+    """Check a pasted session with Instagram once and save it. It is never sent back."""
+    session = parse_session(raw)
+    if not session:
+        return {"ok": False, "code": "format", "error": "That is not a sessionid value."}
+    try:
+        ensure_config()
+        cfg = load_config()
+    except ConfigError as e:
+        return {"ok": False, "error": str(e)}
+    old = parse_session(cfg.get("sessionid", ""))
+    if old and unquote(old).split(":")[0] != unquote(session).split(":")[0] and not never_scanned("self"):
+        # "self" history belongs to one account; another one would read as everybody leaving
+        return {"ok": False, "code": "other", "error": "This session belongs to a different Instagram account."}
+    try:
+        name = igweb.IGWeb(session).whoami()
+    except igweb.SessionRejected:
+        return {"ok": False, "code": "rejected", "error": "Instagram did not accept this session."}
+    except igweb.NetworkError as e:
+        return {"ok": False, "error": str(e)}
+    except igweb.RateLimited:
+        name = None                      # says nothing about the session; the scan will tell
+    cfg["sessionid"] = session
+    if name:
+        cfg["username"] = name
+    save_config(cfg)
+    report_html.generate()
+    return {"ok": True, "username": name}
+
+
 def add_target(raw: str) -> dict:
     """Start tracking an account. Nothing is fetched here; the next scan reads it."""
     name = normalize_username(raw)
@@ -85,7 +136,7 @@ def session_error(exc: Exception, scanned: list[str]) -> str:
     if scanned:
         return (f"{exc} The session itself works -- {scanned[0]} was read in this same run -- "
                 "so Instagram is refusing this account for now. Wait a while before retrying.")
-    return f"{exc} No account could be read, so the sessionid has most likely expired. Refresh it."
+    return f"{exc} No account could be read, so the sessionid has most likely expired. Refresh it with the key button."
 
 
 def remove_target(raw: str) -> dict:
@@ -139,7 +190,7 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
         return {"ok": False, "error": str(e)}
     sessionid = cfg.get("sessionid", "").strip()
     if not sessionid:
-        return {"ok": False, "error": "No sessionid. Add your session key to config.json (see README)."}
+        return {"ok": False, "error": "No Instagram session yet. Connect one with the key button on the dashboard.", "session": "missing"}
 
     targets = cfg.get("targets", ["self"])
     if only is not None:
@@ -178,6 +229,7 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
 
     summary = {"ok": True, "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "targets": []}
     scanned: list[str] = []
+    rejected = False
 
     for t in targets:
         uname = me_username if t == "self" else t
@@ -196,6 +248,7 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
             return {"ok": False, "error": f"429: {e} (too many scans today, try again in ~30 min)"}
         except igweb.SessionRejected as e:
             summary["targets"].append({"target": t, "error": session_error(e, scanned)})
+            rejected = True
             continue
         except Exception as e:  # noqa: BLE001
             summary["targets"].append({"target": t, "error": f"{type(e).__name__}: {e}"})
@@ -230,6 +283,8 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
             save_config(fresh)
         except ConfigError:
             pass
+    if rejected and not scanned:
+        summary["session"] = "expired"
     if scanned:
         LAST_SCAN.parent.mkdir(parents=True, exist_ok=True)
         LAST_SCAN.write_text(str(time.time()))

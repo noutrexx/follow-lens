@@ -56,7 +56,20 @@ if (MODE === 'demo') {
     draw();
     const empty = !Object.keys(saved).length;
     document.body.classList.toggle('blank', empty);
-    if (!empty) return;
+    if (!empty) {
+      const p = document.createElement('p');
+      p.className = 'safe';
+      p.innerHTML = '<button class="tact" id="backup">' + tx('backup') + '</button> ' + tx('backupHint');
+      document.getElementById('main').append(p);
+      p.firstChild.onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({ followlens: 1, exports: saved })], { type: 'application/json' }));
+        a.download = 'followlens-backup-' + stamp(Date.now()).slice(0, 10) + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      };
+      return;
+    }
     const step = i => '<li><b>' + tx('s' + i + '_t') + '</b><span>' + tx('s' + i + '_d') + '</span></li>';
     document.getElementById('main').innerHTML = '<button class="drop" onclick="scan()"><b>' + tx('drop') + '</b><span>' + tx('drop2')
       + '</span></button><label class="safe pick"><input type="checkbox" id="shared"' + (shared ? ' checked' : '') + '>' + tx('sharedPc')
@@ -68,6 +81,14 @@ if (MODE === 'demo') {
   const open = async files => {
     if (!files.length) return;
     try {
+      const back = files.length === 1 && /\.json$/i.test(files[0].name) ? restore(saved, await files[0].text()) : null;
+      if (back) {
+        saved = back;
+        const ok = store();
+        build();
+        toast(tx(ok ? 'restored' : 'errFull'), ok ? 0 : 9000);
+        return;
+      }
       const x = await readExport(files), names = Object.keys(saved);
       // loose files do not say whose they are; with one account saved, assume that one
       const who = x.account || (names.length === 1 ? names[0] : 'my_account');

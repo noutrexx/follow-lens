@@ -99,6 +99,17 @@ function cleanSaved(all) {
   return out;
 }
 
+// Adds a backup file's snapshots to what is already here; null if it is not a backup.
+function restore(saved, text) {
+  let file;
+  try { file = JSON.parse(text); } catch (e) { return null; }
+  const back = file && file.followlens === 1 ? cleanSaved(file.exports) : {};
+  if (!Object.keys(back).length) return null;
+  const out = { ...saved };
+  for (const [who, snaps] of Object.entries(back)) for (const s of snaps) out[who] = addSnapshot(out[who], s);
+  return out;
+}
+
 const minus = (a, b) => { const s = new Set(b); return a.filter(x => !s.has(x)).sort(); };
 
 // Snapshots (oldest first) -> the entry report_html.py builds on the server side
@@ -124,4 +135,4 @@ function toTarget(account, snaps) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { parseList, readExport, addSnapshot, cleanSaved, toTarget };
+if (typeof module !== 'undefined') module.exports = { parseList, readExport, addSnapshot, cleanSaved, restore, toTarget };

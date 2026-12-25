@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { deflateRawSync } = require('node:zlib');
-const { parseList, readExport, addSnapshot, cleanSaved, toTarget } = require('./lists.js');
+const { parseList, readExport, addSnapshot, cleanSaved, restore, toTarget } = require('./lists.js');
 
 // a real ZIP layout, one deflated entry per file
 function zip(files) {
@@ -55,6 +55,15 @@ test('checks what browser storage hands back', () => {
   assert.deepStrictEqual(cleanSaved({ me: [ok, { at: '<i>' }], "x'y": [ok] }),
     { me: [{ at: ok.at, following: ['a'], followers: [] }] });
   assert.deepStrictEqual(cleanSaved(null), {});
+});
+
+test('restores a backup into what is already saved', () => {
+  const snap = at => ({ at, following: ['a'], followers: ['b'] });
+  const file = JSON.stringify({ followlens: 1, exports: { me: [snap('2026-01-01')], you: [snap('2026-01-01')] } });
+  const out = restore({ me: [snap('2026-02-01')] }, file);
+  assert.deepStrictEqual(out.me.map(s => s.at), ['2026-01-01', '2026-02-01']);
+  assert.deepStrictEqual(Object.keys(out), ['me', 'you']);
+  for (const other of ['[]', 'null', 'x', '{"followlens":1}']) assert.strictEqual(restore({}, other), null);
 });
 
 test('diffs snapshots and counts mutuals', () => {

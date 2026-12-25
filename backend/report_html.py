@@ -185,6 +185,7 @@ tailwind.config = {
  h1,h2,h3,.sec-t{text-wrap:balance;} p{text-wrap:pretty;}
  /* no scrollbar anywhere: scrolling still works, the bar is just not drawn */
  html{scrollbar-width:none;-ms-overflow-style:none;}
+ @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}
  *::-webkit-scrollbar{width:0;height:0;display:none;}
  a{@apply text-inherit no-underline;}
  .mono{@apply font-mono;}

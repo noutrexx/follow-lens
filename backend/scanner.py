@@ -106,6 +106,21 @@ def blocked(cfg: dict) -> dict | None:
     return None
 
 
+def waiting(cfg: dict) -> dict | None:
+    """Why a normal scan would be refused right now, or None. Sends nothing."""
+    stop = blocked(cfg)
+    if stop:
+        return stop
+    # Minimum time between scans, to lower ban risk
+    cooldown = float(cfg.get("min_scan_interval_seconds", 21600))
+    remain = int(cooldown - (time.time() - _read_last()))
+    if remain > 0:
+        return {"cooldown": remain,
+                "error": f"Cooldown active: try again in {remain // 60 + 1} min "
+                         f"(min {int(cooldown) // 60} min between scans, to lower ban risk)."}
+    return None
+
+
 # Instagram names: 1-30 letters, digits, dots and underscores, case-insensitive.
 USERNAME = re.compile(r"[a-z0-9._]{1,30}")
 
@@ -274,18 +289,9 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
     # there empty. Every later scan, of it or of anything else, still waits.
     first_read = only is not None and never_scanned(targets[0])
 
-    stop = blocked(cfg)
+    stop = blocked(cfg) if force or first_read else waiting(cfg)
     if stop:
         return {"ok": False, **stop}
-
-    # --- Cooldown: minimum time between scans to lower ban risk ---
-    cooldown = float(cfg.get("min_scan_interval_seconds", 21600))
-    elapsed = time.time() - _read_last()
-    if not force and not first_read and elapsed < cooldown:
-        remain = int(cooldown - elapsed)
-        return {"ok": False, "cooldown": remain,
-                "error": f"Cooldown active: try again in {remain // 60 + 1} min "
-                         f"(min {int(cooldown) // 60} min between scans, to lower ban risk)."}
 
     delay = float(cfg.get("delay_seconds", 3.0))
     jitter = float(cfg.get("delay_jitter_seconds", 2.5))

@@ -897,6 +897,18 @@ class GuardTests(unittest.TestCase):
         self.now += scanner.DAY + 1
         self.assertEqual(scanner.run_scan()["targets"][0]["target"], "b")    # the one left out goes first
 
+    def test_the_dashboard_can_ask_how_long_to_wait(self):
+        import server
+        client = server.app.test_client()
+        self.cfg["min_scan_interval_seconds"] = 600
+        self.assertEqual(client.get("/wait").get_json(), {})
+        scanner.run_scan()
+        sent = len(self.sent)
+        self.assertEqual(client.get("/wait").get_json()["cooldown"], 600)
+        self.assertEqual(len(self.sent), sent)                       # asking sends nothing
+        self.now += 601
+        self.assertEqual(client.get("/wait").get_json(), {})
+
     def test_unchanged_list_costs_one_pass_and_a_missing_account_more(self):
         self.cfg["targets"] = ["a"]
         scanner.run_scan()

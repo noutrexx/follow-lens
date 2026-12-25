@@ -84,6 +84,15 @@ def _same_origin() -> bool:
     return request.headers.get("Sec-Fetch-Site") in (None, "same-origin", "none")
 
 
+@app.route("/wait")
+def scan_wait():
+    """How long until a scan is allowed; the dashboard locks its button with this."""
+    try:
+        return jsonify(scanner.waiting(scanner.load_config()) or {})
+    except scanner.ConfigError:
+        return jsonify({})
+
+
 @app.route("/scan", methods=["POST"])
 def scan():
     if not _same_origin():

@@ -223,6 +223,7 @@ tailwind.config = {
  .ghub{@apply flex text-muted transition-colors hover:text-body;} .ghub svg{@apply h-[18px] w-[18px];}
  .btn{@apply inline-flex cursor-pointer items-center gap-2 rounded-md border-0 px-3.5 py-1.5 font-mono text-[12.5px] font-bold text-white transition;background:var(--grad);}
  .btn:hover{@apply brightness-110;} .btn:not(:disabled):active{@apply scale-[.97];} .btn:disabled{@apply cursor-default opacity-50 shadow-none;}
+ .btn.locked{@apply cursor-not-allowed flex-none whitespace-nowrap px-2.5 text-[11.5px] border border-line2 bg-none bg-surface2 text-muted hover:brightness-100;} .btn.locked svg{@apply hidden;}
  .btn svg{@apply h-[15px] w-[15px] fill-none stroke-white stroke-2;} .btn.spin svg{@apply animate-spin;}
  .ic{@apply inline-flex items-center justify-center;}
  .ic svg{@apply h-[15px] w-[15px] fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round];}
@@ -231,7 +232,7 @@ tailwind.config = {
   .brand{@apply order-1 min-w-0 flex-auto;}
   .wm-t small,.live,.ghub{display:none;}
   .right{@apply order-2 ml-0 gap-2;}
-  .btn{@apply gap-0 px-3 py-2 text-[0px];} .btn svg{@apply h-4 w-4;}
+  .btn{@apply gap-0 px-3 py-2 text-[0px];} .btn.locked{@apply gap-1.5 text-[11.5px];} .btn svg{@apply h-4 w-4;}
   .gsearch{@apply order-3 mx-0 max-w-none flex-[1_0_100%];}
  }
  /* account switcher */
@@ -673,9 +674,23 @@ function expt(name){const t=DATA.targets[name],disp=t.display||name;
 // Why scanning is paused, with the time it opens again in the reader's own clock.
 function halted(j){const k=j.hold?'wHold':j.budget?'wDay':j.cooldown?'wCool':'';
  return k&&tx(k,{t:new Date(Date.now()+1e3*(j.hold||j.budget||j.cooldown)).toLocaleString(LANG,{weekday:'long',hour:'2-digit',minute:'2-digit'})});}
+// The server refuses early scans anyway; locking the button shows it and counts down.
+// It stays clickable (aria-disabled), because a click explains why it is locked.
+let lock=null;
+function lockBtn(j){const s=j.hold||j.budget||j.cooldown;if(s){lock={j,until:Date.now()+s*1e3};tickLock();}}
+function tickLock(){if(!lock)return;const b=document.getElementById('rf'),s=Math.ceil((lock.until-Date.now())/1e3),on=s>0;
+ if(b.disabled)return;
+ b.classList.toggle('locked',on);b.setAttribute('aria-disabled',on);
+ if(!on){lock=null;b.title='';b.removeAttribute('aria-label');b.querySelector('.t').textContent=tx('refresh');return;}
+ const u=(n,unit)=>new Intl.NumberFormat(LANG,{style:'unit',unit,unitDisplay:'short'}).format(n),h=Math.floor(s/3600);
+ b.querySelector('.t').textContent=h?u(h,'hour')+' '+u(Math.floor(s%3600/60),'minute'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ b.title=lockWhy();b.setAttribute('aria-label',lockWhy());}
+function lockWhy(){const s=Math.max(1,(lock.until-Date.now())/1e3),k=['hold','budget','cooldown'].find(k=>lock.j[k]);return halted({[k]:s});}
+setInterval(tickLock,1000);
 function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
  if(b.disabled)return;
  if(DATA.session===false){openSess();return;}
+ if(lock){toast(lockWhy(),7000);return;}
  const reset=()=>{b.disabled=false;b.classList.remove('spin');t.textContent=tx('refresh');};
  b.disabled=true;b.classList.add('spin');t.textContent=tx('scanning');
  fetch('/scan',{method:'POST'}).then(r=>r.json()).then(j=>{
@@ -685,7 +700,9 @@ function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
   if(j.ok&&all.length>bad.length){
    if(why)toast(why,9000);
    t.textContent=tx('updated');setTimeout(()=>location.reload(),why?9000:450);
-  }else{reset();if(j.session==='expired')openSess(tx('sNo'));else if(j.session)openSess();else toast(why||j.error||tx('scanNothing'),9000);}})
+  }else{reset();if(j.session==='expired')openSess(tx('sNo'));else if(j.session)openSess();else{toast(why||j.error||tx('scanNothing'),9000);
+   lockBtn(halt?j:{cooldown:60});}   // a failed scan may be retried, but not hammered
+  }})
  .catch(()=>{toast(tx('noServer'));reset();});}
 function toast(x,ms){let e=document.getElementById('tt');if(!e){e=document.createElement('div');e.id='tt';
  e.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--bar-bg);backdrop-filter:blur(14px);border:1px solid var(--line2);color:var(--text);font-family:inherit;padding:11px 18px;border-radius:10px;font-size:13px;white-space:pre-line;width:max-content;max-width:min(92vw,640px);z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.28);transition:.3s';document.body.appendChild(e);}
@@ -732,7 +749,7 @@ function paintChrome(){document.documentElement.lang=LANG;
  document.getElementById('gs').placeholder=tx('search');
  document.getElementById('updl').textContent=tx('updated');
  document.querySelector('.live').title=tx('updated')+' '+document.getElementById('upd').textContent;
- const rf=document.getElementById('rf');if(!rf.disabled)rf.querySelector('.t').textContent=tx('refresh');
+ const rf=document.getElementById('rf');if(!rf.disabled)rf.querySelector('.t').textContent=tx('refresh');tickLock();
  document.getElementById('tg').title=tx('theme');const sk=document.getElementById('sk');sk.title=tx('sTitle');sk.setAttribute('aria-label',tx('sTitle'));document.querySelector('.ghub').title=tx('github');
  const lg=document.getElementById('lg');lg.title=tx('language');lg.setAttribute('aria-label',tx('language'));
  if(!lg.options.length)LANGS.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=n;lg.appendChild(o);});
@@ -762,6 +779,7 @@ function setLang(c){if(!I18N[c])return;LANG=c;try{localStorage.setItem('fl-lang'
  hint(document.getElementById('gs').value);}
 paintChrome();build();
 if(DATA.session===false)openSess();
+if(DATA.session)fetch('/wait').then(r=>r.json()).then(lockBtn).catch(()=>{});
 </script></body></html>
 """
 

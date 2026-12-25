@@ -218,7 +218,7 @@ tailwind.config = {
  .dot{@apply h-[7px] w-[7px] animate-pulseRing rounded-full;background:var(--green);}
  .ghub{@apply flex text-muted transition-colors hover:text-body;} .ghub svg{@apply h-[18px] w-[18px];}
  .btn{@apply inline-flex cursor-pointer items-center gap-2 rounded-md border-0 px-3.5 py-1.5 font-mono text-[12.5px] font-bold text-white transition;background:var(--grad);}
- .btn:hover{@apply brightness-110;} .btn:disabled{@apply cursor-default opacity-50 shadow-none;}
+ .btn:hover{@apply brightness-110;} .btn:not(:disabled):active{@apply scale-[.97];} .btn:disabled{@apply cursor-default opacity-50 shadow-none;}
  .btn svg{@apply h-[15px] w-[15px] fill-none stroke-white stroke-2;} .btn.spin svg{@apply animate-spin;}
  .ic{@apply inline-flex items-center justify-center;}
  .ic svg{@apply h-[15px] w-[15px] fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round];}

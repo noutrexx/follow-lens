@@ -14,9 +14,10 @@
 
   "port": 5005,
 
-  "_safety": "Conservative defaults to reduce rate-limit risk. followers_max_passes caps the union passes for BOTH friendship lists; raise it if scans keep reporting the same accounts as leaving and returning.",
+  "_safety": "Conservative defaults to reduce rate-limit risk. followers_max_passes caps the union passes for BOTH friendship lists; raise it if scans keep reporting the same accounts as leaving and returning. max_requests_per_day stops scanning once that many requests went out in 24 hours.",
   "delay_seconds": 3.0,
   "delay_jitter_seconds": 2.5,
-  "min_scan_interval_seconds": 600,
+  "min_scan_interval_seconds": 21600,
+  "max_requests_per_day": 200,
   "followers_max_passes": 4
 }

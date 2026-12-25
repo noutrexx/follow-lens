@@ -3,8 +3,8 @@
 The client talks to the same private web endpoints the browser uses. To keep the
 request volume conservative it skips ``web_profile_info`` for accounts whose id is
 already known, spaces requests with a randomized delay, caps the number of
-follower union passes, and backs off and retries on HTTP 429. A page that still
-fails aborts the walk, so an incomplete list is never mistaken for a complete one.
+follower union passes, and stops at the first sign that Instagram wants it to:
+a 429 or a warning is never retried here. A page that fails aborts the walk, so an incomplete list is never mistaken for a complete one.
 """
 from __future__ import annotations
 
@@ -19,10 +19,6 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
-
-
-class RateLimited(Exception):
-    """Raised when Instagram keeps returning HTTP 429 after retries."""
 
 
 class NetworkError(Exception):
@@ -47,6 +43,32 @@ class FetchError(Exception):
     """
 
 
+class RateLimited(FetchError):
+    """Instagram asked this session to slow down. Nothing more may be sent for now."""
+
+
+class Challenged(RateLimited):
+    """Instagram flagged the session as automated, or wants the owner to confirm it."""
+
+
+def _raise_on_warning(resp) -> None:
+    """Raise if a response is a warning. They come as a 429, 400, 401 or even a 200."""
+    if "/challenge/" in (getattr(resp, "url", "") or ""):
+        raise Challenged("Instagram wants you to confirm it is you. Open the Instagram app first.")
+    try:
+        body = resp.json()
+    except ValueError:
+        body = None
+    if isinstance(body, dict) and (body.get("status") == "fail" or resp.status_code >= 400):
+        message = str(body.get("message") or "")
+        if message in ("feedback_required", "checkpoint_required", "challenge_required"):
+            raise Challenged(f"Instagram flagged this session ({message}). Open the Instagram app first.")
+        if "wait a few minutes" in message.lower():
+            raise RateLimited(f"Instagram said: {message}")
+    if resp.status_code == 429:
+        raise RateLimited("Instagram returned 429 (too many requests).")
+
+
 def _sleep(base: float, jitter: float) -> None:
     time.sleep(max(0.0, base + random.uniform(0, jitter)))
 
@@ -68,6 +90,7 @@ class IGWeb:
         self.known_ids = {k.lower(): str(v) for k, v in (known_ids or {}).items()}
         self.self_id = unquote(sessionid).split(":")[0]
         self.delay, self.jitter = delay, jitter
+        self.requests = 0            # sent so far; the scanner adds these up per day
         self.session = requests.Session()
         self.session.headers.update({
             "x-ig-app-id": APP_ID,
@@ -83,29 +106,22 @@ class IGWeb:
         self.session.cookies.set("ds_user_id", self.self_id, domain=".instagram.com")
 
     def _get(self, url: str, params: dict | None = None) -> requests.Response:
-        """GET with up to two backoff retries on HTTP 429."""
-        last = None
-        for attempt in range(3):
-            try:
-                resp = self.session.get(url, params=params, timeout=30)
-            # requests describes these with a full urllib3 repr (pool, url, object
-            # address); the user only needs to know the network was the problem.
-            except requests.Timeout:
-                raise NetworkError("Instagram did not answer within 30 seconds. "
-                                   "Check the connection and try again.") from None
-            except requests.ConnectionError:
-                raise NetworkError("Could not reach Instagram. "
-                                   "Check the internet connection and try again.") from None
-            if resp.status_code == 429:
-                last = resp
-                if attempt < 2:
-                    time.sleep(15 * (attempt + 1) + random.uniform(0, 8))
-                    continue
-                raise RateLimited("Instagram returned 429 (too many requests). Wait a bit and retry.")
-            if resp.status_code == 401:
-                raise SessionRejected("Instagram refused this request (401).")
-            return resp
-        return last  # type: ignore[return-value]
+        """GET once. A warning from Instagram raises instead of being retried."""
+        self.requests += 1
+        try:
+            resp = self.session.get(url, params=params, timeout=30)
+        # requests describes these with a full urllib3 repr (pool, url, object
+        # address); the user only needs to know the network was the problem.
+        except requests.Timeout:
+            raise NetworkError("Instagram did not answer within 30 seconds. "
+                               "Check the connection and try again.") from None
+        except requests.ConnectionError:
+            raise NetworkError("Could not reach Instagram. "
+                               "Check the internet connection and try again.") from None
+        _raise_on_warning(resp)
+        if resp.status_code == 401:
+            raise SessionRejected("Instagram refused this request (401).")
+        return resp
 
     def whoami(self) -> str | None:
         """Username behind the session, or None when Instagram gives no clear answer."""
@@ -191,28 +207,31 @@ class IGWeb:
             _sleep(self.delay, self.jitter)
         return out
 
-    def _collect(self, uid: str, kind: str, count: int, max_passes: int) -> dict[str, str]:
+    def _collect(self, uid: str, kind: str, count: int, max_passes: int, known) -> dict[str, str]:
         """Union repeated full passes over a friendship list.
 
         Both friendship endpoints paginate inconsistently: a pass can return HTTP
         200 and still omit accounts, which then read as unfollows. Repeating the
         walk and unioning the results recovers those, and the loop stops as soon
         as a pass adds nothing new so a stable list costs one extra pass.
+
+        ``known`` is the previous snapshot's ids. Once everyone in it has been seen
+        again nobody can be misread as gone, so an unchanged list costs one pass.
         """
         out: dict[str, str] = {}
         prev = -1
         for _ in range(max(1, max_passes)):
             out.update(self._walk(uid, kind, count))
-            if len(out) == prev:
+            if len(out) == prev or (known and set(known) <= out.keys()):
                 break
             prev = len(out)
             _sleep(self.delay, self.jitter)
         return out
 
-    def following(self, uid: str, max_passes: int = 4) -> dict[str, str]:
+    def following(self, uid: str, max_passes: int = 4, known=None) -> dict[str, str]:
         """Return the full following list as ``{user_id: username}``."""
-        return self._collect(uid, "following", 200, max_passes)
+        return self._collect(uid, "following", 200, max_passes, known)
 
-    def followers(self, uid: str, max_passes: int = 4) -> dict[str, str]:
+    def followers(self, uid: str, max_passes: int = 4, known=None) -> dict[str, str]:
         """Return the full followers list as ``{user_id: username}``."""
-        return self._collect(uid, "followers", 100, max_passes)
+        return self._collect(uid, "followers", 100, max_passes, known)

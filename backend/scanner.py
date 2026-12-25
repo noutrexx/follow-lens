@@ -41,6 +41,71 @@ def _read_last() -> float:
         return 0.0
 
 
+DAY = 86400
+
+
+def _guard() -> dict:
+    """What was sent in the last 24 hours, and whether Instagram asked us to stop.
+
+    Kept on disk so that restarting the program or pressing Refresh again does not
+    forget a warning.
+    """
+    try:
+        g = json.loads(LAST_SCAN.with_name(".guard.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        g = {}
+    g["sent"] = [x for x in g.get("sent", []) if x[0] > time.time() - DAY]
+    return g
+
+
+def _save_guard(g: dict) -> None:
+    path = LAST_SCAN.with_name(".guard.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(g), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def record(ig) -> None:
+    """Add the requests a client has sent to the daily total."""
+    if ig.requests:
+        g = _guard()
+        g["sent"].append([time.time(), ig.requests])
+        ig.requests = 0
+        _save_guard(g)
+
+
+def hold(exc: Exception) -> None:
+    """Instagram objected: send nothing for a while, longer if it was serious or repeated.
+
+    Instagram publishes no numbers, so 2, 24 and 48 hours are cautious guesses.
+    """
+    g, now = _guard(), time.time()
+    again = now - g.get("warned", 0) < DAY
+    hours = 48 if isinstance(exc, igweb.Challenged) else 24 if again else 2
+    g.update(warned=now, until=now + hours * 3600, why=str(exc))
+    _save_guard(g)
+
+
+def blocked(cfg: dict) -> dict | None:
+    """Why nothing may be sent right now, or None. ``?force=1`` does not skip this."""
+    g, now = _guard(), time.time()
+    if g.get("until", 0) > now:
+        return {"hold": int(g["until"] - now),
+                "error": f"Paused until {datetime.fromtimestamp(g['until']):%Y-%m-%d %H:%M} to protect "
+                         f"your account. {g.get('why', '')}"}
+    limit, left = int(cfg.get("max_requests_per_day", 200)), sum(n for _, n in g["sent"])
+    for at, n in g["sent"]:             # oldest first: find when enough of them expire
+        if left < limit:
+            break
+        left, free = left - n, at + DAY
+        if left < limit:
+            return {"budget": max(1, int(free - now)),
+                    "error": f"Daily limit of {limit} requests reached. Scanning opens again at "
+                             f"{datetime.fromtimestamp(free):%Y-%m-%d %H:%M}."}
+    return None
+
+
 # Instagram names: 1-30 letters, digits, dots and underscores, case-insensitive.
 USERNAME = re.compile(r"[a-z0-9._]{1,30}")
 
@@ -97,14 +162,18 @@ def connect(raw: str) -> dict:
     if old and unquote(old).split(":")[0] != unquote(session).split(":")[0] and not never_scanned("self"):
         # "self" history belongs to one account; another one would read as everybody leaving
         return {"ok": False, "code": "other", "error": "This session belongs to a different Instagram account."}
+    ig = igweb.IGWeb(session)
     try:
-        name = igweb.IGWeb(session).whoami()
+        name = None if blocked(cfg) else ig.whoami()
     except igweb.SessionRejected:
         return {"ok": False, "code": "rejected", "error": "Instagram did not accept this session."}
     except igweb.NetworkError as e:
         return {"ok": False, "error": str(e)}
-    except igweb.RateLimited:
-        name = None                      # says nothing about the session; the scan will tell
+    except igweb.RateLimited as e:
+        hold(e)
+        name = None                      # says nothing about the session; a later scan will tell
+    finally:
+        record(ig)
     cfg["sessionid"] = session
     if name:
         cfg["username"] = name
@@ -205,14 +274,18 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
     # there empty. Every later scan, of it or of anything else, still waits.
     first_read = only is not None and never_scanned(targets[0])
 
+    stop = blocked(cfg)
+    if stop:
+        return {"ok": False, **stop}
+
     # --- Cooldown: minimum time between scans to lower ban risk ---
-    cooldown = float(cfg.get("min_scan_interval_seconds", 600))
+    cooldown = float(cfg.get("min_scan_interval_seconds", 21600))
     elapsed = time.time() - _read_last()
     if not force and not first_read and elapsed < cooldown:
         remain = int(cooldown - elapsed)
         return {"ok": False, "cooldown": remain,
-                "error": f"Cooldown active: try again in {remain}s "
-                         f"(min {int(cooldown)}s between scans, to lower ban risk)."}
+                "error": f"Cooldown active: try again in {remain // 60 + 1} min "
+                         f"(min {int(cooldown) // 60} min between scans, to lower ban risk)."}
 
     delay = float(cfg.get("delay_seconds", 3.0))
     jitter = float(cfg.get("delay_jitter_seconds", 2.5))
@@ -231,7 +304,14 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
     scanned: list[str] = []
     rejected = False
 
-    for t in targets:
+    # Least recently read first, so a day that runs out of requests does not
+    # leave the same accounts unread every time.
+    def last_read(t):
+        return (storage.latest_snapshot(t, "followers") or {}).get("captured_at", "")
+    for t in sorted(targets, key=last_read):
+        stop = blocked(cfg)
+        if stop:
+            break
         uname = me_username if t == "self" else t
         try:
             profile = {"id": ig.self_id} if t == "self" else ig.resolve_uid(uname)
@@ -242,10 +322,13 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
                     f"@{uname} is private and this session does not follow it, so its lists "
                     "cannot be read. Nothing was saved.")})
                 continue
-            fwg = ig.following(profile["id"], max_passes=max_passes)
-            flw = ig.followers(profile["id"], max_passes=max_passes)
+            seen = {k: (storage.latest_snapshot(t, k) or {}).get("users") for k in ("following", "followers")}
+            fwg = ig.following(profile["id"], max_passes=max_passes, known=seen["following"])
+            flw = ig.followers(profile["id"], max_passes=max_passes, known=seen["followers"])
         except igweb.RateLimited as e:
-            return {"ok": False, "error": f"429: {e} (too many scans today, try again in ~30 min)"}
+            hold(e)
+            stop = blocked(cfg)
+            break
         except igweb.SessionRejected as e:
             summary["targets"].append({"target": t, "error": session_error(e, scanned)})
             rejected = True
@@ -253,6 +336,8 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
         except Exception as e:  # noqa: BLE001
             summary["targets"].append({"target": t, "error": f"{type(e).__name__}: {e}"})
             continue
+        finally:
+            record(ig)
 
         problem = empty_problem(t, uname, profile, (("following", fwg), ("followers", flw)))
         if problem:
@@ -283,7 +368,9 @@ def run_scan(force: bool = False, only: str | None = None) -> dict:
             save_config(fresh)
         except ConfigError:
             pass
-    if rejected and not scanned:
+    if stop:                            # keep what was read before it, and say why it ended
+        summary.update(stop, ok=bool(scanned))
+    elif rejected and not scanned:
         summary["session"] = "expired"
     if scanned:
         LAST_SCAN.parent.mkdir(parents=True, exist_ok=True)

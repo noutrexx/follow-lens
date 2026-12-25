@@ -16,6 +16,7 @@ KEYS = [
     "sort", "newest", "az", "show", "exported",
     "recipSelfA", "recipSelfB", "recipOtherA", "recipOtherB", "footer", "noServer", "scanNothing", "older", "nReturned", "addHint", "adding", "addedLater", "alreadyTracked", "pending", "stopTracking", "trackAgain", "notTracked", "confirmRemove", "untracked",
     "sTitle", "sIntro", "sBrowser", "sOne", "sSafari", "sTwo", "sThree", "sFour", "sPaste", "sSave", "sCheck", "sWarn", "sBad", "sNo", "sOther", "sOk", "sClose",
+    "wCool", "wDay", "wHold",
 ]
 
 T = {
@@ -64,6 +65,9 @@ T = {
         "This belongs to a different Instagram account than the history saved here. Sign in with the original account.",
         "Connected. Reading your lists…",
         "Close",
+        "Scanned recently. To keep your account safe, the next scan opens {t}.",
+        "Today's request limit is used up. To keep your account safe, scanning opens again {t}.",
+        "Instagram asked to slow down, so scanning is paused until {t}. If the Instagram app shows a warning, deal with it first.",
     ],
     "tr": [
         "Yenile", "Taranıyor...", "Güncellendi", "kullanıcı adı ara…",
@@ -116,6 +120,9 @@ T = {
         "Bu, buradaki geçmişin ait olduğu hesaptan farklı bir Instagram hesabı. Asıl hesapla giriş yap.",
         "Bağlandı. Listelerin okunuyor…",
         "Kapat",
+        "Kısa süre önce tarandı. Hesabını korumak için sonraki tarama şu zaman açılır: {t}.",
+        "Günlük istek sınırı doldu. Hesabını korumak için tarama şu zaman yeniden açılır: {t}.",
+        "Instagram yavaşlamamızı istedi, tarama durduruldu. Yeniden açılacağı zaman: {t}. Instagram uygulamasında bir uyarı varsa önce onu çöz.",
     ],
     "zh": [
         "刷新", "扫描中...", "更新于", "搜索用户名…", "切换主题 (T)", "GitHub", "语言",
@@ -162,6 +169,9 @@ T = {
         "这个会话属于另一个 Instagram 账号，与此处保存的历史不符。请使用原来的账号登录。",
         "已连接，正在读取你的列表…",
         "关闭",
+        "刚刚扫描过。为保护你的账号，下次扫描开放时间：{t}。",
+        "今天的请求次数已用完。为保护你的账号，扫描重新开放时间：{t}。",
+        "Instagram 要求放慢速度，扫描已暂停至 {t}。如果 Instagram 应用中有警告，请先处理。",
     ],
     "es": [
         "Actualizar", "Escaneando...", "Actualizado", "buscar usuario…", "Cambiar tema (T)", "GitHub", "Idioma",
@@ -209,6 +219,9 @@ T = {
         "Pertenece a una cuenta de Instagram distinta de la del historial guardado aquí. Inicia sesión con la cuenta original.",
         "Conectado. Leyendo tus listas…",
         "Cerrar",
+        "Se escaneó hace poco. Para proteger tu cuenta, el próximo escaneo se abre: {t}.",
+        "Se agotó el límite diario de solicitudes. Para proteger tu cuenta, el escaneo se reabre: {t}.",
+        "Instagram pidió ir más despacio y el escaneo está en pausa. Se reabre: {t}. Si la app de Instagram muestra un aviso, resuélvelo primero.",
     ],
     "de": [
         "Aktualisieren", "Scannt...", "Aktualisiert", "Nutzername suchen…", "Theme wechseln (T)", "GitHub", "Sprache",
@@ -257,6 +270,9 @@ T = {
         "Das gehört zu einem anderen Instagram-Konto als der hier gespeicherte Verlauf. Melde dich mit dem ursprünglichen Konto an.",
         "Verbunden. Deine Listen werden gelesen…",
         "Schließen",
+        "Vor Kurzem gescannt. Zum Schutz deines Kontos ist der nächste Scan möglich ab: {t}.",
+        "Das Tageslimit an Anfragen ist erreicht. Zum Schutz deines Kontos geht es weiter ab: {t}.",
+        "Instagram hat um weniger Anfragen gebeten, daher pausiert das Scannen bis: {t}. Zeigt die Instagram-App eine Warnung, kümmere dich zuerst darum.",
     ],
     "fr": [
         "Actualiser", "Analyse...", "Mis à jour", "chercher un compte…", "Changer de thème (T)", "GitHub", "Langue",
@@ -305,6 +321,9 @@ T = {
         "Elle appartient à un autre compte Instagram que l'historique enregistré ici. Connectez-vous avec le compte d'origine.",
         "Connecté. Lecture de vos listes…",
         "Fermer",
+        "Analyse récente. Pour protéger votre compte, la prochaine sera possible : {t}.",
+        "La limite quotidienne de requêtes est atteinte. Pour protéger votre compte, reprise : {t}.",
+        "Instagram a demandé de ralentir, l'analyse est en pause. Reprise : {t}. Si l'application Instagram affiche un avertissement, traitez-le d'abord.",
     ],
     "ru": [
         "Обновить", "Сканирование...", "Обновлено", "поиск по имени…", "Сменить тему (T)", "GitHub", "Язык",
@@ -352,6 +371,9 @@ T = {
         "Эта сессия относится к другому аккаунту Instagram, а не к сохранённой здесь истории. Войдите в исходный аккаунт.",
         "Подключено. Читаем ваши списки…",
         "Закрыть",
+        "Сканирование было недавно. Чтобы защитить аккаунт, следующее откроется: {t}.",
+        "Дневной лимит запросов исчерпан. Чтобы защитить аккаунт, сканирование откроется снова: {t}.",
+        "Instagram попросил замедлиться, сканирование приостановлено. Возобновится: {t}. Если в приложении Instagram есть предупреждение, сначала разберитесь с ним.",
     ],
     "ja": [
         "更新", "スキャン中...", "更新", "ユーザー名を検索…", "テーマ切替 (T)", "GitHub", "言語",
@@ -399,6 +421,9 @@ T = {
         "ここに保存されている履歴とは別のInstagramアカウントです。元のアカウントでログインしてください。",
         "接続しました。リストを読み込んでいます…",
         "閉じる",
+        "最近スキャンしたばかりです。アカウント保護のため、次のスキャンは {t} から可能です。",
+        "本日のリクエスト上限に達しました。アカウント保護のため、{t} に再開します。",
+        "Instagramから速度を落とすよう求められたため、{t} までスキャンを停止しています。Instagramアプリに警告が出ている場合は、先に対応してください。",
     ],
 }
 

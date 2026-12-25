@@ -593,7 +593,7 @@ function addAccount(n){const g=document.getElementById('gs');g.disabled=true;
    const bad=(r.targets||[]).filter(x=>x.error);
    if(r.ok&&(r.targets||[]).length&&!bad.length){location.reload();return;}
    // added either way; explain why it was not read yet, then show its tab
-   toast(tx('addedLater',{n:j.target})+'\n'+(r.error||bad.map(x=>x.error).join('\n')),9000);
+   toast(tx('addedLater',{n:j.target})+'\n'+(halted(r)||r.error||bad.map(x=>x.error).join('\n')),9000);
    setTimeout(()=>location.reload(),9000);});})
  .catch(()=>{toast(tx('noServer'));done();});}
 // ---- connecting a session ----
@@ -670,6 +670,9 @@ function expt(name){const t=DATA.targets[name],disp=t.display||name;
   reciprocity:t.compare,history:{following:t.following?t.following.history:[],followers:t.followers?t.followers.history:[]}};
  const b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='followlens_'+disp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast(tx('exported')+' @'+disp+'.json');}
+// Why scanning is paused, with the time it opens again in the reader's own clock.
+function halted(j){const k=j.hold?'wHold':j.budget?'wDay':j.cooldown?'wCool':'';
+ return k&&tx(k,{t:new Date(Date.now()+1e3*(j.hold||j.budget||j.cooldown)).toLocaleString(LANG,{weekday:'long',hour:'2-digit',minute:'2-digit'})});}
 function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
  if(b.disabled)return;
  if(DATA.session===false){openSess();return;}
@@ -678,11 +681,11 @@ function scan(){const b=document.getElementById('rf'),t=b.querySelector('.t');
  fetch('/scan',{method:'POST'}).then(r=>r.json()).then(j=>{
   // "ok" only means the request was accepted; every account reports its own outcome
   const all=j.targets||[],bad=all.filter(x=>x.error);
-  const why=bad.map(x=>'@'+x.target+': '+x.error).join('\n');
+  const halt=halted(j),why=[halt,...bad.map(x=>'@'+x.target+': '+x.error)].filter(Boolean).join('\n');
   if(j.ok&&all.length>bad.length){
-   if(bad.length)toast(why,9000);
-   t.textContent=tx('updated');setTimeout(()=>location.reload(),bad.length?9000:450);
-  }else{reset();if(j.session==='expired')openSess(tx('sNo'));else if(j.session)openSess();else toast(j.error||why||tx('scanNothing'),9000);}})
+   if(why)toast(why,9000);
+   t.textContent=tx('updated');setTimeout(()=>location.reload(),why?9000:450);
+  }else{reset();if(j.session==='expired')openSess(tx('sNo'));else if(j.session)openSess();else toast(why||j.error||tx('scanNothing'),9000);}})
  .catch(()=>{toast(tx('noServer'));reset();});}
 function toast(x,ms){let e=document.getElementById('tt');if(!e){e=document.createElement('div');e.id='tt';
  e.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--bar-bg);backdrop-filter:blur(14px);border:1px solid var(--line2);color:var(--text);font-family:inherit;padding:11px 18px;border-radius:10px;font-size:13px;white-space:pre-line;width:max-content;max-width:min(92vw,640px);z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.28);transition:.3s';document.body.appendChild(e);}

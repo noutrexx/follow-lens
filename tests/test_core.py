@@ -263,6 +263,7 @@ class CooldownTests(unittest.TestCase):
     def _client(self, fail):
         class Fake:
             self_id = "1"
+            requests = 0
 
             def __init__(self, *a, **k):
                 pass
@@ -270,7 +271,7 @@ class CooldownTests(unittest.TestCase):
             def resolve_uid(self, name):
                 return {"id": "1"}
 
-            def following(self, uid, max_passes=4):
+            def following(self, uid, max_passes=4, known=None):
                 if fail:
                     raise igweb.SessionRejected("401.")
                 return {"10": "x"}
@@ -296,11 +297,11 @@ class ConfigTests(unittest.TestCase):
     def setUp(self):
         import tempfile
         self.tmp = Path(tempfile.mkdtemp())
-        self.real_root = scanner.ROOT
-        scanner.ROOT = self.tmp
+        self.real = (scanner.ROOT, scanner.LAST_SCAN)
+        scanner.ROOT, scanner.LAST_SCAN = self.tmp, self.tmp / ".last_scan"
 
     def tearDown(self):
-        scanner.ROOT = self.real_root
+        scanner.ROOT, scanner.LAST_SCAN = self.real
 
     def _write(self, text):
         (self.tmp / "config.json").write_text(text, encoding="utf-8")
@@ -546,6 +547,7 @@ class NewAccountScanTests(unittest.TestCase):
 
         class Fake:
             self_id = "1"
+            requests = 0
 
             def __init__(self, *a, **k):
                 pass
@@ -553,7 +555,7 @@ class NewAccountScanTests(unittest.TestCase):
             def resolve_uid(self, name):
                 return {"id": "99", **profile}
 
-            def following(self, uid, max_passes=4):
+            def following(self, uid, max_passes=4, known=None):
                 test.fetched.append(uid)
                 return dict(lists)
 
@@ -783,6 +785,7 @@ class ConnectTests(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.config = tmp / "config.json"
         for patch in (mock.patch.object(scanner, "ROOT", tmp),
+                      mock.patch.object(scanner, "LAST_SCAN", tmp / "data" / ".last_scan"),
                       mock.patch.object(storage, "DATA_DIR", tmp / "data"),
                       mock.patch.object(scanner.report_html, "generate")):
             patch.start()
@@ -828,6 +831,81 @@ class ConnectTests(unittest.TestCase):
         resp = server.app.test_client().post("/session", json={"sessionid": self.GOOD}, headers={"Origin": "https://evil.example"})
         self.assertEqual(resp.status_code, 403)
         self.assertFalse(self.config.exists())
+
+
+class GuardTests(unittest.TestCase):
+    """Once Instagram objects, or the day's requests are used up, nothing more is sent."""
+
+    WAIT = _StubResponse(401, {"status": "fail", "message": "Please wait a few minutes before you try again."})
+    FLAG = _StubResponse(400, {"status": "fail", "message": "feedback_required"})
+
+    def setUp(self):
+        import tempfile
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        self.cfg = {"sessionid": "1%3Ax", "targets": ["a", "b"], "known_ids": {"a": "1", "b": "2"},
+                    "delay_seconds": 0, "delay_jitter_seconds": 0, "min_scan_interval_seconds": 0}
+        self.sent, self.reply = [], self.page
+        self.now = 1_800_000_000.0
+        for patch in (mock.patch.object(scanner, "LAST_SCAN", tmp / ".last_scan"),
+                      mock.patch.object(storage, "DATA_DIR", tmp),
+                      mock.patch.object(scanner, "load_config", lambda: self.cfg),
+                      mock.patch.object(scanner.time, "time", lambda: self.now),
+                      mock.patch.object(scanner.report_html, "generate"),
+                      mock.patch.object(igweb.requests, "Session", lambda: self)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.headers, self.cookies = {}, mock.Mock()
+
+    def page(self, url):
+        return _StubResponse(200, {"users": [{"pk": 1, "username": "x"}, {"pk": 2, "username": "y"}]})
+
+    def get(self, url, params=None, timeout=None):
+        self.sent.append(url)
+        return self.reply(url)
+
+    def test_a_warning_stops_everything_at_once_and_is_remembered(self):
+        for warning, hours in ((_StubResponse(429), 2), (self.WAIT, 24), (self.FLAG, 48)):
+            self.sent.clear()
+            self.reply = lambda url, w=warning: w
+            result = scanner.run_scan()
+            self.assertEqual((result["ok"], result["hold"]), (False, hours * 3600))
+            self.assertEqual(len(self.sent), 1)                      # no retry, no second account
+            self.assertIn("hold", scanner.run_scan(force=True))      # force does not skip it
+            self.assertEqual(len(self.sent), 1)
+            self.now += hours * 3600 + 1 if hours < 24 else hours * 3600 - 7200
+            if hours >= 24:
+                self.assertIn("hold", scanner.run_scan())
+                self.now += 7201
+        self.reply = self.page
+        self.assertNotIn("hold", scanner.run_scan())
+
+    def test_accounts_read_before_the_warning_are_kept(self):
+        self.reply = lambda url: self.WAIT if "/2/" in url else self.page(url)
+        result = scanner.run_scan()
+        self.assertTrue(result["ok"])
+        self.assertIn("hold", result)
+        self.assertEqual([t["target"] for t in result["targets"]], ["a"])
+        self.assertIsNotNone(storage.latest_snapshot("a", "followers"))
+
+    def test_daily_limit_stops_the_run_then_opens_again(self):
+        self.cfg["max_requests_per_day"] = 3
+        result = scanner.run_scan()                                  # "a" takes 4 requests
+        self.assertEqual((len(self.sent), len(result["targets"])), (4, 1))
+        self.assertEqual(scanner.run_scan(force=True)["budget"], scanner.DAY)
+        self.assertEqual(len(self.sent), 4)
+        self.now += scanner.DAY + 1
+        self.assertEqual(scanner.run_scan()["targets"][0]["target"], "b")    # the one left out goes first
+
+    def test_unchanged_list_costs_one_pass_and_a_missing_account_more(self):
+        self.cfg["targets"] = ["a"]
+        scanner.run_scan()
+        self.assertEqual(len(self.sent), 4)
+        scanner.run_scan()
+        self.assertEqual(len(self.sent), 6)
+        self.reply = lambda url: _StubResponse(200, {"users": [{"pk": 1, "username": "x"}]})
+        scanner.run_scan()
+        self.assertEqual(len(self.sent), 10)
 
 
 if __name__ == "__main__":

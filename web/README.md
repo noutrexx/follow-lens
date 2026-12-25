@@ -9,6 +9,8 @@ cd web && npm ci && cd ..
 python web/build.py --url https://example.com
 ```
 
+Türkçe anlatım: [docs/YAYINLAMA.md](../docs/YAYINLAMA.md)
+
 This writes `dist/` and the same files as `followlens-site.zip`. On shared hosting
 (cPanel and similar):
 

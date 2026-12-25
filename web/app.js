@@ -61,7 +61,7 @@ if (MODE === 'demo') {
     document.getElementById('main').innerHTML = '<button class="drop" onclick="scan()"><b>' + tx('drop') + '</b><span>' + tx('drop2')
       + '</span></button><label class="safe pick"><input type="checkbox" id="shared"' + (shared ? ' checked' : '') + '>' + tx('sharedPc')
       + '</label><p class="safe"><b>' + tx('priv_h') + '.</b> ' + tx('priv_d') + '</p><ol class="steps">' + [1, 2, 3].map(step).join('')
-      + '</ol><p class="safe"><a href="/demo/">' + tx('cta_demo') + '</a></p>';
+      + '</ol><p class="safe"><a href="' + (LANG === 'tr' ? '/tr/guide/' : '/guide/') + '">' + tx('guide') + '</a> &nbsp; <a href="/demo/">' + tx('cta_demo') + '</a></p>';
     document.getElementById('shared').onchange = e => { shared = e.target.checked; };
   };
 

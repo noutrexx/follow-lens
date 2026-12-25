@@ -28,3 +28,8 @@ Thumbs.db
 
 # ── Tooling ──
 .ruff_cache/
+
+# ── Public site build ──
+node_modules/
+dist/
+followlens-site.zip

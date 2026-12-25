@@ -26,7 +26,7 @@ sys.path[:0] = [str(ROOT / "backend"), str(WEB)]
 
 import i18n  # noqa: E402
 import report_html  # noqa: E402
-from strings import PRIVACY, SITE  # noqa: E402
+from strings import GUIDE, PRIVACY, SITE  # noqa: E402
 
 CODES = [code for code, _ in i18n.LANGS]
 ICON = re.search(r'<link rel="icon"[^>]+>', report_html.TPL).group()
@@ -66,6 +66,10 @@ def privacy_url(lang: str) -> str:
     return "/tr/privacy/" if lang == "tr" else "/privacy/"
 
 
+def guide_url(lang: str) -> str:
+    return "/tr/guide/" if lang == "tr" else "/guide/"
+
+
 def head(title: str, desc: str, path: str, url: str, css: str, langs=(), index=True) -> str:
     out = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
            f'<meta http-equiv="Content-Security-Policy" content="{CSP}">',
@@ -88,8 +92,8 @@ def footer(lang: str) -> str:
     t = strings(lang)
     link = '<a class="hover:text-white" href="{}">{}</a>'.format
     return ('<footer class="border-t border-white/10"><div class="mx-auto flex max-w-shell flex-wrap justify-between gap-x-8 gap-y-3 '
-            f'px-5 py-8 text-[13px] text-white/50"><p>{escape(t["legal"])}</p><p class="flex gap-5">'
-            + link(privacy_url(lang), escape(t["privacy"])) + link("https://github.com/noutrexx/follow-lens", "GitHub")
+            f'px-5 py-8 text-[13px] text-white/50"><p>{escape(t["legal"])}</p><p class="flex flex-wrap gap-x-5 gap-y-2">'
+            + link(guide_url(lang), escape(t["guide"])) + link(privacy_url(lang), escape(t["privacy"])) + link("https://github.com/noutrexx/follow-lens", "GitHub")
             + "</p></div></footer>")
 
 
@@ -104,12 +108,12 @@ def landing(lang: str, url: str, css: str) -> str:
     langs = [(c, home(c)) for c in CODES] + [("x-default", "/")]
     return fill((WEB / "index.html").read_text(encoding="utf-8"), {
         **t, "lang": lang, "codes": " ".join(CODES), "base": home(lang), "mark": MARK, "options": options, "faq": faq,
-        "privacy_url": privacy_url(lang), "footer": footer(lang),
+        "privacy_url": privacy_url(lang), "guide_url": guide_url(lang), "footer": footer(lang),
         "head": head(f"{raw['meta_t']} · FollowLens", raw["meta_d"], home(lang), url, css, langs)})
 
 
-def text_page(lang: str, title: str, body: str, path: str, url: str, css: str, langs=(), index=True) -> str:
-    return (f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n{head(title + " · FollowLens", SITE[lang]["meta_d"], path, url, css, langs, index)}\n'
+def text_page(lang: str, title: str, body: str, path: str, url: str, css: str, langs=(), index=True, desc="") -> str:
+    return (f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n{head(title + " · FollowLens", desc or SITE[lang]["meta_d"], path, url, css, langs, index)}\n'
             '</head>\n<body class="flex min-h-screen flex-col bg-ink-950 font-sans text-white/90 antialiased">'
             f'<header class="border-b border-white/10"><div class="mx-auto flex h-14 max-w-shell items-center px-5"><a href="{home(lang)}" '
             f'class="flex items-center gap-2.5 font-black tracking-tight">{MARK}FollowLens</a></div></header>'
@@ -122,6 +126,32 @@ def privacy(lang: str, url: str, css: str) -> str:
     body = "".join(f'<h2 class="mt-9 text-lg font-bold">{escape(h)}</h2><p class="mt-2 max-w-2xl leading-relaxed text-white/65">{escape(p)}</p>'
                    for h, p in parts)
     return text_page(lang, title, body, privacy_url(lang), url, css, [(c, privacy_url(c)) for c in PRIVACY])
+
+
+def guide(lang: str, url: str, css: str) -> str:
+    title, intro, parts, (read_h, read), (help_h, trouble), alt = GUIDE[lang]
+    h2 = '<h2 class="mt-12 text-xl font-bold">{}</h2>'.format
+
+    def rich(text: str) -> str:
+        text = re.sub(r"\*\*(.+?)\*\*", r'<b class="font-semibold text-white">\1</b>', escape(text, quote=False))
+        return text.replace("accountscenter.instagram.com", '<a class="underline underline-offset-4" rel="noopener" '
+                            'href="https://accountscenter.instagram.com/">accountscenter.instagram.com</a>')
+
+    def pairs(rows) -> str:
+        return ('<dl class="mt-4 max-w-2xl divide-y divide-white/10 border-y border-white/10">' + "".join(
+            f'<div class="gap-6 py-3.5 sm:flex"><dt class="shrink-0 font-semibold sm:w-56">{rich(a)}</dt><dd class="text-white/65">{rich(b)}</dd></div>'
+            for a, b in rows) + "</dl>")
+
+    body = f'<p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-white/65">{rich(intro)}</p>'
+    for i, (heading, steps) in enumerate(parts):
+        body += h2(rich(heading)) + '<ol class="mt-4 max-w-2xl list-disc space-y-3 pl-5 leading-relaxed text-white/65">' + "".join(
+            f"<li>{rich(s)}</li>" for s in steps) + "</ol>"
+        if i == 2:
+            body += (f'<a href="/app/" class="mt-6 inline-block rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition '
+                     f'hover:brightness-110">{escape(SITE[lang]["cta_try"])}</a>')
+    body += (h2(read_h) + f'<img src="/assets/guide-{lang}.png" alt="{escape(alt)}" width="1000" height="560" loading="lazy" '
+             'class="mt-4 w-full rounded-xl border border-white/10">' + pairs(read) + h2(help_h) + pairs(trouble))
+    return text_page(lang, title, body, guide_url(lang), url, css, [(c, guide_url(c)) for c in GUIDE], desc=intro.split(". ")[0] + ".")
 
 
 def not_found(url: str, css: str) -> str:
@@ -266,6 +296,8 @@ def build(url: str = "") -> Path:
             write(home(lang)[1:] + "index.html", landing(lang, url, site))
         for lang in PRIVACY:
             write(privacy_url(lang)[1:] + "index.html", privacy(lang, url, site))
+        for lang in GUIDE:
+            write(guide_url(lang)[1:] + "index.html", guide(lang, url, site))
         write("404.html", not_found(url, site))
         for mode in ("app", "demo"):
             write(f"{mode}/index.html", dashboard(mode, url, app, js))
@@ -273,8 +305,8 @@ def build(url: str = "") -> Path:
     names = ("site.css", "app.css", "lists.js", "app.js")
     for n in ("lists.js", "app.js"):
         shutil.copy(WEB / n, DIST / "assets" / n)
-    if (WEB / "og.png").exists():
-        shutil.copy(WEB / "og.png", DIST / "assets" / "og.png")
+    for image in WEB.glob("*.png"):
+        shutil.copy(image, DIST / "assets")
     pages(dict.fromkeys(names, "0"))             # Tailwind scans the pages, so they come first
     faces = fonts()
     _, config, css = split_dashboard()
@@ -286,7 +318,7 @@ def build(url: str = "") -> Path:
 
     write(".htaccess", HTACCESS)
     if url:
-        urls = [*map(home, CODES), *map(privacy_url, PRIVACY), "/app/"]
+        urls = [*map(home, CODES), *map(guide_url, GUIDE), *map(privacy_url, PRIVACY), "/app/"]
         write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
               + "".join(f"<url><loc>{url}{u}</loc></url>" for u in urls) + "</urlset>\n")
         write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {url}/sitemap.xml\n")

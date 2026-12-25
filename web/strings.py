@@ -32,6 +32,7 @@ SITE = {
         "added": "@{n} loaded", "wipe": "Delete from this browser",
         "wipeQ": "Delete everything saved for @{n} in this browser?",
         "demoNote": "Demo with invented accounts.",
+        "guide": "Step-by-step guide",
         "sharedPc": "Shared computer: forget my lists when I close this tab",
     },
     "tr": {
@@ -65,6 +66,7 @@ SITE = {
         "added": "@{n} yüklendi", "wipe": "Bu tarayıcıdan sil",
         "wipeQ": "@{n} için bu tarayıcıda saklanan her şey silinsin mi?",
         "demoNote": "Uydurma hesaplarla demo.",
+        "guide": "Adım adım rehber",
         "sharedPc": "Ortak bilgisayar: bu sekmeyi kapatınca listelerimi unut",
     },
     "zh": {
@@ -98,6 +100,7 @@ SITE = {
         "added": "已加载 @{n}", "wipe": "从此浏览器删除",
         "wipeQ": "删除此浏览器中保存的 @{n} 的所有数据？",
         "demoNote": "使用虚构账号的演示。",
+        "guide": "分步指南（英文）",
         "sharedPc": "公用电脑：关闭此标签页时清除我的列表",
     },
     "es": {
@@ -131,6 +134,7 @@ SITE = {
         "added": "@{n} cargado", "wipe": "Borrar de este navegador",
         "wipeQ": "¿Borrar todo lo guardado de @{n} en este navegador?",
         "demoNote": "Demo con cuentas inventadas.",
+        "guide": "Guía paso a paso (en inglés)",
         "sharedPc": "Ordenador compartido: olvidar mis listas al cerrar esta pestaña",
     },
     "de": {
@@ -164,6 +168,7 @@ SITE = {
         "added": "@{n} geladen", "wipe": "Aus diesem Browser löschen",
         "wipeQ": "Alles löschen, was für @{n} in diesem Browser gespeichert ist?",
         "demoNote": "Demo mit erfundenen Konten.",
+        "guide": "Schritt-für-Schritt-Anleitung (Englisch)",
         "sharedPc": "Gemeinsam genutzter Computer: Listen beim Schließen dieses Tabs vergessen",
     },
     "fr": {
@@ -197,6 +202,7 @@ SITE = {
         "added": "@{n} chargé", "wipe": "Supprimer de ce navigateur",
         "wipeQ": "Supprimer tout ce qui est enregistré pour @{n} dans ce navigateur ?",
         "demoNote": "Démo avec des comptes inventés.",
+        "guide": "Guide pas à pas (en anglais)",
         "sharedPc": "Ordinateur partagé : oublier mes listes à la fermeture de cet onglet",
     },
     "ru": {
@@ -230,6 +236,7 @@ SITE = {
         "added": "@{n} загружен", "wipe": "Удалить из этого браузера",
         "wipeQ": "Удалить всё, что сохранено для @{n} в этом браузере?",
         "demoNote": "Демо с вымышленными аккаунтами.",
+        "guide": "Пошаговое руководство (на английском)",
         "sharedPc": "Общий компьютер: забыть мои списки при закрытии вкладки",
     },
     "ja": {
@@ -263,6 +270,7 @@ SITE = {
         "added": "@{n} を読み込みました", "wipe": "このブラウザから削除",
         "wipeQ": "このブラウザに保存された @{n} のデータをすべて削除しますか？",
         "demoNote": "架空のアカウントによるデモです。",
+        "guide": "手順ガイド（英語）",
         "sharedPc": "共用パソコン：このタブを閉じたらリストを消去する",
     },
 }
@@ -287,4 +295,93 @@ PRIVACY = {
         ("Bağlantılar", "Sonuçlarındaki kullanıcı adları instagram.com'a bağlanır. Birine tıklarsan Instagram'ın kendi gizlilik politikası geçerlidir."),
         ("İletişim", "Kaynak kod herkese açıktır. Soru ve bildirimler: github.com/noutrexx/follow-lens/issues"),
     ]),
+}
+
+# The tutorial, in the same two languages. **bold** marks something to tap or tick.
+# title, intro, [(heading, [steps])], (results heading, [(term, meaning)]), (trouble heading, [(problem, fix)])
+GUIDE = {
+    "en": (
+        "How to see who unfollowed you",
+        "You need a phone or computer and your Instagram account. The clicking takes a few minutes; Instagram then prepares the file, which can take minutes or hours. Menu names can differ slightly between app versions.",
+        [
+            ("1. Request the file from Instagram", [
+                "In Instagram, open your profile, then the menu, then **Accounts Center**. You can also go straight to accountscenter.instagram.com.",
+                "Open **Your information and permissions**, then **Export your information**. Older versions call it Download your information.",
+                "Tap **Create export**, choose your Instagram profile, then **Export to device**.",
+                "Under **Customize information**, clear everything and tick only **Followers and following**.",
+                "Set **Date range** to **All time**. With any other choice, older followers will be missing.",
+                "Set **Format** to **JSON** and start the export.",
+            ]),
+            ("2. Download the ZIP", [
+                "Wait until Instagram tells you the file is ready.",
+                "Go back to **Export your information** and download it within a few days, before it expires.",
+                "Leave the ZIP as it is. Keep its name too: FollowLens reads your account name and the date from it.",
+            ]),
+            ("3. Open it in FollowLens", [
+                "Go to the FollowLens page and drop the ZIP on the box, or click the box to choose it.",
+                "On a computer other people use, tick **Shared computer** first.",
+                "Your results appear at once. The people who don't follow you back are under **Reciprocity**.",
+            ]),
+            ("4. See who left", [
+                "One file is a single moment, so it cannot show who left. Request a second file in a few weeks, the same way.",
+                "Open it in the same browser with **Add export**. The two are compared automatically.",
+                "Look under **Recent changes**.",
+            ]),
+        ],
+        ("Reading the results", [
+            ("+ green", "New since the previous file."),
+            ("− red", "In the previous file, missing from this one."),
+            ("+ grey, returned", "Left earlier and came back."),
+            ("~ grey, account gone", "Left both of your lists at once. Usually closed, renamed, or blocked rather than unfollowed."),
+        ]),
+        ("If something goes wrong", [
+            ("No follower lists found", "“Followers and following” was not ticked. Request the file again."),
+            ("The ZIP could not be opened", "Unzip it and drop in the files named followers_1 and following together."),
+            ("Followers are missing", "The date range was not “All time”."),
+            ("My earlier results are gone", "They stay in one browser on one device. Use the same one, and avoid private windows and clearing site data."),
+        ]),
+        "Results page, shown with invented accounts",
+    ),
+    "tr": (
+        "Takipten çıkanlar nasıl görülür?",
+        "Bir telefon ya da bilgisayar ve Instagram hesabın yeterli. Tıklama kısmı birkaç dakika sürer; ardından Instagram dosyayı hazırlar, bu da dakikalar ya da saatler alabilir. Menü adları uygulama sürümüne göre biraz değişebilir.",
+        [
+            ("1. Dosyayı Instagram'dan iste", [
+                "Instagram'da profilini, ardından menüyü ve **Hesaplar Merkezi**'ni aç. Doğrudan accountscenter.instagram.com adresine de gidebilirsin.",
+                "**Bilgilerin ve izinlerin** bölümünden **Bilgilerini dışa aktar**'ı aç. Eski sürümlerde adı “Bilgilerini indir”.",
+                "**Dışa aktarma oluştur**'a dokun, Instagram profilini seç, sonra **Cihaza aktar**'ı seç.",
+                "**Bilgileri özelleştir** altında her şeyin işaretini kaldır, yalnızca **Takipçiler ve takip edilenler**'i işaretle.",
+                "**Tarih aralığı**'nı **Tüm zamanlar** yap. Başka bir seçimde eski takipçilerin eksik çıkar.",
+                "**Biçim**'i **JSON** yap ve dışa aktarmayı başlat.",
+            ]),
+            ("2. ZIP'i indir", [
+                "Instagram dosyanın hazır olduğunu bildirene kadar bekle.",
+                "**Bilgilerini dışa aktar** sayfasına dön ve süresi dolmadan, birkaç gün içinde indir.",
+                "ZIP'in içini çıkarma, adını da değiştirme: FollowLens hesap adını ve tarihi oradan okur.",
+            ]),
+            ("3. FollowLens'te aç", [
+                "FollowLens sayfasına gir, ZIP'i kutuya bırak ya da kutuya tıklayıp seç.",
+                "Başkalarının da kullandığı bir bilgisayardaysan önce **Ortak bilgisayar**'ı işaretle.",
+                "Sonuçlar hemen çıkar. Seni geri takip etmeyenler **Karşılıklılık** bölümündedir.",
+            ]),
+            ("4. Kimlerin gittiğini gör", [
+                "Tek dosya tek bir anı gösterir, kimin gittiğini söyleyemez. Birkaç hafta sonra aynı şekilde ikinci bir dosya iste.",
+                "Aynı tarayıcıda **Dosya ekle** ile aç. İkisi kendiliğinden karşılaştırılır.",
+                "**Son değişiklikler** bölümüne bak.",
+            ]),
+        ],
+        ("Sonuçları okuma", [
+            ("+ yeşil", "Önceki dosyadan beri yeni gelen."),
+            ("− kırmızı", "Önceki dosyada vardı, bunda yok."),
+            ("+ gri, geri geldi", "Daha önce gitmişti, geri döndü."),
+            ("~ gri, hesap kayıp", "İki listenden aynı anda çıktı. Çoğunlukla takipten çıkma değildir; hesap kapanmış, adı değişmiş ya da seni engellemiş olabilir."),
+        ]),
+        ("Bir şey ters giderse", [
+            ("Takipçi listesi bulunamadı", "“Takipçiler ve takip edilenler” işaretlenmemiş. Dosyayı yeniden iste."),
+            ("ZIP açılamadı", "Arşivden çıkar, followers_1 ve following adlı dosyaları birlikte bırak."),
+            ("Takipçiler eksik", "Tarih aralığı “Tüm zamanlar” değildi."),
+            ("Önceki sonuçlarım kayboldu", "Sonuçlar tek cihazda, tek tarayıcıda durur. Aynısını kullan; gizli pencere açma ve site verilerini temizleme."),
+        ]),
+        "Uydurma hesaplarla sonuç sayfası",
+    ),
 }

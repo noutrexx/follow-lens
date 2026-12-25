@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
 import build
 import i18n
 import report_html
-from strings import PRIVACY, SITE
+from strings import GUIDE, PRIVACY, SITE
 
 
 class SiteTests(unittest.TestCase):
@@ -21,6 +21,15 @@ class SiteTests(unittest.TestCase):
             for key, text in table.items():
                 self.assertEqual("{n}" in text, "{n}" in SITE["en"][key], (lang, key))
         self.assertEqual(len(PRIVACY["en"][1]), len(PRIVACY["tr"][1]))
+
+    def test_guide_versions_match_and_use_the_buttons_real_names(self):
+        en, tr = GUIDE["en"], GUIDE["tr"]
+        self.assertEqual([len(steps) for _, steps in en[2]], [len(steps) for _, steps in tr[2]])
+        for lang in GUIDE:
+            page, ui = build.guide(lang, "", "/a.css"), i18n.table()[lang]
+            self.assertNotIn("**", page)
+            for label in (SITE[lang]["up"], ui["recent"], ui["reciprocity"]):
+                self.assertIn(f">{label}</b>", page)
 
     def test_dashboards_never_read_local_data(self):
         with mock.patch.object(report_html, "collect_data", side_effect=AssertionError("read local data")):
